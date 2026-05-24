@@ -11,8 +11,8 @@
 
 	let isOpen = $state(false);
 	let currentTheme = $state<Theme>('minimal');
-	let snapshot: any;
-	let send: any;
+	let snapshot = $state<any>(null);
+	let send = $state<any>(null);
 	let mounted = $state(false);
 
 	onMount(() => {

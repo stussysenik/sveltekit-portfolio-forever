@@ -13,8 +13,8 @@
 
 	let isOpen = $state(false);
 	let currentFont = $state<Font>('inter');
-	let snapshot: any;
-	let send: any;
+	let snapshot = $state<any>(null);
+	let send = $state<any>(null);
 	let mounted = $state(false);
 
 	onMount(() => {

@@ -30,6 +30,14 @@
 	function open() { isOpen = true; query = ''; selectedIndex = 0; }
 	function close() { isOpen = false; query = ''; }
 
+	let inputEl = $state<HTMLInputElement | null>(null);
+
+	$effect(() => {
+		if (isOpen) {
+			requestAnimationFrame(() => inputEl?.focus());
+		}
+	});
+
 	$effect(() => {
 		function handler(e: KeyboardEvent) {
 			if (e.key === '?' && !e.metaKey && !e.ctrlKey) {
@@ -67,9 +75,9 @@
 			<input
 				type="text"
 				bind:value={query}
+				bind:this={inputEl}
 				placeholder="Type a command..."
 				class="w-full bg-bg-alt border border-color rounded-sm px-3 py-2 text-sm font-mono text-text outline-none focus:border-accent"
-				autofocus
 			/>
 		</div>
 		{#if filtered.length > 0}

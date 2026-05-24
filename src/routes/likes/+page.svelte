@@ -1,9 +1,60 @@
 <script lang="ts">
 	import { profile } from '$lib/data/content';
 
-	const words = ['everything', 'peace', 'freedom', 'love', 'adventure', 'magic', 'growth', 'balance', 'courage', 'abundance'];
 	const categories = [
-		{ title: 'BOTTLED WISHES/GOALS FOR THIS YEAR', items: [words[Math.floor(Math.random() * words.length)]] },
+		{
+			title: 'BOOKS / READS',
+			items: [
+				'Pale Fire — Vladimir Nabokov',
+				'House of Leaves — Mark Z. Danielewski',
+				'Neuromancer — William Gibson',
+				'Design as Art — Bruno Munari',
+				'The Poetics of Space — Gaston Bachelard',
+			]
+		},
+		{
+			title: 'FILMS / DIRECTORS',
+			items: [
+				'Andrei Tarkovsky — Stalker, Mirror',
+				'Wong Kar-wai — Chungking Express, In the Mood for Love',
+				'David Lynch — Mulholland Drive, Twin Peaks',
+				'Satoshi Kon — Paprika, Perfect Blue',
+				'Béla Tarr — Sátántangó, Werckmeister Harmonies',
+			]
+		},
+		{
+			title: 'MUSIC / SOUND',
+			items: [
+				'Aphex Twin — Selected Ambient Works',
+				'Oneohtrix Point Never — Again',
+				'Radiohead — Kid A / Amnesiac',
+				'Jon Hopkins — Singularity',
+				'Boards of Canada — Music Has the Right to Children',
+			]
+		},
+		{
+			title: 'TOOLS / SOFTWARE',
+			items: [
+				'Three.js / React Three Fiber',
+				'Unreal Engine 5',
+				'Blender',
+				'Ableton Live',
+				'DaVinci Resolve',
+				'SvelteKit',
+				'Rust / WebGPU',
+			]
+		},
+		{
+			title: 'IDEAS / CONCEPTS',
+			items: [
+				'Cybernetic serendipity',
+				'Procedural generation as aesthetic practice',
+				'Liminal spaces in digital and physical',
+				'The aesthetics of imperfection / wabi-sabi',
+				'Slow technology / calm computing',
+				'Creative coding as a form of sketching',
+			]
+		},
 	];
 </script>
 
@@ -22,9 +73,9 @@
 			{#each categories as category}
 				<div>
 					<h2 class="font-mono text-xs text-text-muted uppercase tracking-wider mb-md">{category.title}</h2>
-					<ul class="flex flex-col gap-sm">
+					<ul class="flex flex-col gap-xs">
 						{#each category.items as item}
-							<li class="text-sm font-mono text-text-secondary">{item}</li>
+							<li class="text-sm text-text-secondary leading-relaxed">{item}</li>
 						{/each}
 					</ul>
 				</div>

@@ -281,6 +281,40 @@
   --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
 }
 
+/* ---- DYNAMIC THEME OVERRIDES for UnoCSS ---- */
+/* UnoCSS generates static color values. These !important overrides
+   ensure theme switching works by going through CSS custom properties. */
+.text-bg { color: var(--color-bg) !important; }
+.text-bg-alt { color: var(--color-bg-alt) !important; }
+.text-surface { color: var(--color-surface) !important; }
+.text-surface-raised { color: var(--color-surface-raised) !important; }
+.text-text { color: var(--color-text) !important; }
+.text-text-secondary { color: var(--color-text-secondary) !important; }
+.text-text-muted { color: var(--color-text-muted) !important; }
+.text-text-subtle { color: var(--color-text-subtle) !important; }
+.text-accent { color: var(--color-accent) !important; }
+.text-accent-hover { color: var(--color-accent-hover) !important; }
+.text-accent-subtle { color: var(--color-accent-subtle) !important; }
+.text-success { color: var(--color-success) !important; }
+.text-warning { color: var(--color-warning) !important; }
+.text-danger { color: var(--color-danger) !important; }
+.text-design { color: var(--color-design) !important; }
+.text-technology { color: var(--color-technology) !important; }
+.text-art { color: var(--color-art) !important; }
+.text-film { color: var(--color-film) !important; }
+
+.bg-bg { background: var(--color-bg) !important; }
+.bg-bg-alt { background: var(--color-bg-alt) !important; }
+.bg-surface { background: var(--color-surface) !important; }
+.bg-surface-raised { background: var(--color-surface-raised) !important; }
+.bg-accent { background: var(--color-accent) !important; }
+.bg-accent-subtle { background: var(--color-accent-subtle) !important; }
+
+.border-color { border-color: var(--border-color) !important; }
+.border-color-strong { border-color: var(--border-color-strong) !important; }
+.border-color-subtle { border-color: var(--border-color-subtle) !important; }
+.border-accent { border-color: var(--color-accent) !important; }
+
 /* ---- LAYER 2: Reset & Base ---- */
 *,
 *::before,

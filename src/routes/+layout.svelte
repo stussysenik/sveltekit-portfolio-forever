@@ -8,6 +8,7 @@
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import ThemeSwitcher from '$lib/components/ThemeSwitcher.svelte';
 	import FontSwitcher from '$lib/components/FontSwitcher.svelte';
+	import Elevator from '$lib/components/Elevator.svelte';
 	import { overlapDetector } from '$lib/utils/overlap-detector';
 
 	let { children } = $props();
@@ -98,29 +99,17 @@
 
 <CommandPalette />
 
-<!-- WIP BANNER -->
-{#if layoutConfig.showWipBanner && layoutConfig.wipBannerPosition !== 'hidden'}
-	<div class:wip-banner--sticky={layoutConfig.wipBannerPosition === 'sticky'} class="flex justify-center items-center gap-xs px-md" style="padding:4px;background:#ff6b6b;color:#fff;font-family:Helvetica,sans-serif;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid rgba(0,0,0,0.1);width:100%">
-		<span style="font-variant-numeric:tabular-nums;font-weight:bold">
-			{layoutConfig.wipBannerMessage}
-			<span style="opacity:0.5"> · </span>
-			{pragueTime}
-		</span>
-	</div>
-{/if}
-
 <!-- Fixed top frame -->
-<div class="fixed top-0 left-0 right-0 z-1000" style="background:color-mix(in srgb, var(--color-bg), transparent 15%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb, var(--color-border-subtle), transparent 50%)">
-	<div class="flex items-center justify-center gap-xl px-container" style="max-width:var(--container-max);margin:0 auto;padding:var(--space-sm) var(--container-padding);padding-bottom:0">
+<div class="fixed top-0 left-0 right-0 z-1000" style="background:color-mix(in srgb, var(--color-bg), transparent 15%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb, var(--border-color), transparent 50%)">
+	<div class="flex items-center justify-between" style="max-width:var(--container-max);margin:0 auto;padding:var(--space-sm) var(--container-padding)">
 		<a href="/" class="font-sans text-base md:text-lg font-450 tracking-tight text-text no-underline">{siteConfig.name}</a>
 		<div class="flex items-center gap-sm md:gap-lg relative">
-			<nav class="flex nowrap gap-xs md:gap-lg" aria-label="Main">
+			<nav class="flex nowrap gap-0 md:gap-sm" aria-label="Main">
 				{#each mainNav as item}
 					<a
 						href={item.href}
 						class="nav-link"
 						class:active={currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href))}
-						style="font-size:var(--font-size-sm);font-weight:var(--font-weight-medium);color:var(--color-text-secondary);text-transform:lowercase;padding:var(--space-xs) 0;position:relative;text-shadow:0 0 8px var(--color-bg)"
 					>
 						{item.label}
 					</a>
@@ -145,66 +134,90 @@
 	</div>
 </div>
 
-<main class="main-content" style="padding-top:var(--space-3xl);padding-bottom:80px">
+<main style="padding-top:var(--space-4xl);padding-bottom:100px;min-height:100vh">
 	{@render children()}
 </main>
 
+<Elevator showAfter={600} />
+
 <!-- Terminal status bar footer -->
-<footer class="fixed bottom-md left-md right-md flex justify-between items-center px-container py-sm font-mono text-2xs z-100" style="border-radius:var(--radius-md);border:1px solid var(--border-color);box-shadow:var(--shadow-lg);background:color-mix(in srgb, var(--color-surface), transparent 10%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)">
+<footer class="fixed bottom-sm left-sm right-sm flex justify-between items-center px-md py-sm font-mono text-2xs z-100" style="border-radius:var(--radius-md);border:1px solid var(--border-color);box-shadow:var(--shadow-lg);background:color-mix(in srgb, var(--color-surface), transparent 10%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)">
 	<div class="flex items-center gap-sm text-text-subtle">
-		<span>Made with 💙 by STÜSSY SENIK @2026</span>
-		<span style="opacity:0.5">·</span>
-		<span style="color:var(--color-text-muted)">{currentPath}</span>
+		<span>STÜSSY SENIK @2026</span>
+		<span class="opacity-40">·</span>
+		<span class="text-text-muted">{currentPath}</span>
 	</div>
 	<div class="flex items-center gap-sm">
 		<button
 			onclick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))}
 			class="bg-transparent border-none p-0 cursor-pointer flex items-center"
 		>
-			<span class="flex items-center gap-xs text-text-subtle font-mono text-2xs hover:text-text">
-				<kbd class="inline-flex items-center justify-center min-w-[1.6em] h-[1.6em] px-xs font-mono text-2xs font-medium text-text-muted bg-surface border border-color rounded-sm shadow-sm transition-all hover:bg-accent hover:text-white hover:border-accent">/</kbd>
-				for CMDs
+			<span class="flex items-center gap-xs text-text-subtle font-mono text-2xs hover:text-text transition-colors">
+				<kbd class="inline-flex items-center justify-center min-w-[1.6em] h-[1.6em] px-xs font-mono text-2xs font-medium text-text-muted bg-surface border border-color rounded-sm transition-all hover:bg-accent hover:text-white hover:border-accent">/</kbd>
+				<span class="hidden md:inline">for CMDs</span>
 			</span>
 		</button>
 		{#if profile.available}
-			<span style="opacity:0.5">·</span>
-			<span class="inline-flex items-center gap-xs" style="color:var(--color-success)">
-				<span class="relative w-1.5 h-1.5 bg-green-500 rounded-full" style="box-shadow:0 0 5px #00ff00"></span>
-				available
+			<span class="opacity-40">·</span>
+			<span class="inline-flex items-center gap-xs text-success">
+				<span class="w-1.5 h-1.5 rounded-full" style="background:var(--color-success);box-shadow:0 0 6px var(--color-success)"></span>
+				<span class="hidden md:inline">available</span>
 			</span>
 		{/if}
-		<span style="opacity:0.5">·</span>
+		<span class="opacity-40">·</span>
 		<div class="flex items-center gap-xs flex-shrink-0">
 			<ThemeSwitcher />
 			<FontSwitcher />
 		</div>
+		<span class="opacity-40">·</span>
+		<span class="hidden md:inline text-text-subtle">{pragueTime}</span>
 	</div>
 </footer>
 
 <style>
+	.nav-link {
+		font-size: var(--font-size-xs);
+		font-weight: var(--font-weight-medium);
+		color: var(--color-text-secondary);
+		text-transform: lowercase;
+		padding: var(--space-xs) var(--space-xs);
+		position: relative;
+		text-decoration: none;
+		transition: color var(--duration-fast) var(--easing);
+	}
 	.nav-link::after {
 		content: '';
 		position: absolute;
 		bottom: 0;
-		left: 0;
-		right: 0;
+		left: var(--space-xs);
+		right: var(--space-xs);
 		height: 2px;
 		background: var(--color-electric-green);
 		transform: scaleX(0);
 		transform-origin: right;
 		transition: transform var(--duration-fast) var(--easing);
 	}
+	.nav-link:hover, .nav-link.active {
+		color: var(--color-text);
+	}
 	.nav-link:hover::after, .nav-link.active::after {
 		transform: scaleX(1);
 		transform-origin: left;
 	}
-	@media (max-width: 767px) {
-		.nav-link { font-size: var(--font-size-xs); white-space: nowrap; }
+	@media (min-width: 768px) {
+		.nav-link {
+			font-size: var(--font-size-sm);
+			padding: var(--space-xs) var(--space-sm);
+		}
+		.nav-link::after {
+			left: var(--space-sm);
+			right: var(--space-sm);
+		}
 	}
 	@media (max-width: 380px) {
-		.nav-link { font-size: var(--font-size-2xs); }
+		.nav-link { font-size: var(--font-size-2xs); padding: var(--space-2xs) var(--space-xs); }
 	}
 	@media (max-width: 767px) {
-		footer { flex-wrap: wrap; gap: var(--space-sm); justify-content: center; padding: var(--space-sm) var(--space-md); }
+		footer { flex-wrap: wrap; gap: var(--space-xs); justify-content: center; padding: var(--space-xs) var(--space-sm); }
 	}
 </style>

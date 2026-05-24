@@ -63,7 +63,7 @@
 		class="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-surface border border-color rounded-md shadow-md text-xs font-mono text-text-muted hover:text-accent hover:border-accent transition-all"
 		aria-label="Back to top"
 	>
-		{elevating ? '⬆' : '⬆'}
+		<span class="text-xs" aria-hidden="true">↑</span>
 		<span class="text-2xs">{currentFloor}/{totalFloors || '~'}</span>
 	</button>
 {/if}
