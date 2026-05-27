@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { profile } from '$lib/data/content';
+	import { heading, text, label } from '$lib/styles/typography';
 
 	interface Project {
 		title: string;
@@ -33,8 +34,8 @@
 <section class="mb-section-gap">
 	<div class="flex items-baseline gap-sm mb-xl pb-sm border-b border-color">
 		<span class="text-accent text-sm">◆</span>
-		<h1 class="font-sans text-xs font-600 tracking-widest text-text">WORKS</h1>
-		<span class="font-mono text-2xs text-text-subtle ml-auto">live embeds · {projects.length} projects</span>
+		<h1 class={heading({ level: 'section' })}>WORKS</h1>
+		<span class={`${label({ size: '2xs', color: 'subtle' })} ml-auto`}>live embeds · {projects.length} projects</span>
 	</div>
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
 		{#each projects as project, i}
@@ -65,9 +66,9 @@
 					{/if}
 				</div>
 				<div class="flex items-baseline justify-between gap-sm px-xs">
-					<span class="text-sm font-450 text-text">{project.title}</span>
+					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{project.title}</span>
 					{#if project.category}
-						<span class="font-mono text-2xs text-text-subtle lowercase">{project.category}</span>
+						<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{project.category}</span>
 					{/if}
 				</div>
 			</div>

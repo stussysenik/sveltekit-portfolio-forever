@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { sortedTalks, sortedInterviews, profile, formatDate, getHighlight } from '$lib/data/content';
+	import { heading, text, label } from '$lib/styles/typography';
 </script>
 
 <svelte:head>
@@ -11,18 +12,18 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">TALKS</h2>
-			<span class="font-mono text-2xs text-text-subtle">({sortedTalks.length})</span>
+			<h2 class={heading({ level: 'section' })}>TALKS</h2>
+			<span class={label({ size: '2xs', color: 'subtle' })}>({sortedTalks.length})</span>
 		</div>
 		<ul class="flex flex-col gap-xs">
 			{#each sortedTalks as entry}
 				<li data-highlight={getHighlight(entry)} class="entry-sm">
-					<span class="font-mono text-xs text-text-subtle min-w-[5ch] flex-shrink-0 font-variant-tabular">{formatDate(entry)}</span>
-					<span class="text-sm text-text font-450 flex-1">{entry.title}</span>
+					<span class={`${label({ size: 'xs', color: 'subtle' })} min-w-[5ch] flex-shrink-0 font-variant-tabular`}>{formatDate(entry)}</span>
+					<span class={`${text({ size: 'sm', weight: 'medium', color: 'text' })} flex-1`}>{entry.title}</span>
 					{#if entry.links && entry.links.length > 0}
 						<span class="flex gap-sm">
 							{#each entry.links as link}
-								<a href={link.url} class="font-mono text-xs text-accent no-underline hover:underline">{link.label}</a>
+								<a href={link.url} class={`${label({ size: 'xs', color: 'accent' })} no-underline hover:underline`}>{link.label}</a>
 							{/each}
 						</span>
 					{/if}
@@ -34,18 +35,18 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">INTERVIEWS</h2>
-			<span class="font-mono text-2xs text-text-subtle">({sortedInterviews.length})</span>
+			<h2 class={heading({ level: 'section' })}>INTERVIEWS</h2>
+			<span class={label({ size: '2xs', color: 'subtle' })}>({sortedInterviews.length})</span>
 		</div>
 		<ul class="flex flex-col gap-xs">
 			{#each sortedInterviews as entry}
 				<li data-highlight={getHighlight(entry)} class="entry-sm">
-					<span class="font-mono text-xs text-text-subtle min-w-[5ch] flex-shrink-0 font-variant-tabular">{formatDate(entry)}</span>
-					<span class="text-sm text-text font-450 flex-1">{entry.title}</span>
+					<span class={`${label({ size: 'xs', color: 'subtle' })} min-w-[5ch] flex-shrink-0 font-variant-tabular`}>{formatDate(entry)}</span>
+					<span class={`${text({ size: 'sm', weight: 'medium', color: 'text' })} flex-1`}>{entry.title}</span>
 					{#if entry.links && entry.links.length > 0}
 						<span class="flex gap-sm">
 							{#each entry.links as link}
-								<a href={link.url} class="font-mono text-xs text-accent no-underline hover:underline">{link.label}</a>
+								<a href={link.url} class={`${label({ size: 'xs', color: 'accent' })} no-underline hover:underline`}>{link.label}</a>
 							{/each}
 						</span>
 					{/if}

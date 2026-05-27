@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { text } from '$lib/styles/typography';
+
 	let { showAfter = 300 } = $props();
 
 	let visible = $state(false);
@@ -60,10 +62,10 @@
 {#if visible}
 	<button
 		onclick={goToTop}
-		class="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-surface border border-color rounded-md shadow-md text-xs font-mono text-text-muted hover:text-accent hover:border-accent transition-all"
+		class="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-surface border border-color rounded-md shadow-md {text({ size: 'xs', family: 'mono', color: 'muted' })} hover:text-accent hover:border-accent transition-all"
 		aria-label="Back to top"
 	>
 		<span class="text-xs" aria-hidden="true">↑</span>
-		<span class="text-2xs">{currentFloor}/{totalFloors || '~'}</span>
+		<span class="{text({ size: '2xs' })}">{currentFloor}/{totalFloors || '~'}</span>
 	</button>
 {/if}

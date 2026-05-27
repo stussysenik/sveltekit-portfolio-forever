@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useMachine } from '@xstate/svelte';
+	import { text, label } from '$lib/styles/typography';
 	import { fontMachine, type Font } from '$lib/machines';
 
 	const fonts: { id: Font; name: string; category: string; preview: string }[] = [
@@ -32,7 +33,7 @@
 <div class="relative inline-flex">
 	<button
 		onclick={() => isOpen = !isOpen}
-		class="bg-transparent border-none cursor-pointer font-mono text-2xs text-text-subtle hover:text-text transition-colors px-0.5"
+		class="bg-transparent border-none cursor-pointer {label({ size: '2xs', color: 'subtle' })} hover:text-text transition-colors px-0.5"
 		aria-label="Switch font"
 	>
 		{mounted ? snapshot?.context?.font : currentFont}
@@ -45,13 +46,13 @@
 			{#each fonts as font}
 				<button
 					onclick={() => { if (mounted && send) { send({ type: 'SET_FONT', font: font.id }); } else { currentFont = font.id; document.documentElement.setAttribute('data-font', font.id); localStorage.setItem('preferred-font', font.id); } isOpen = false; }}
-					class="flex items-center gap-2 w-full px-2 py-1.5 text-xs text-left rounded-sm transition-colors hover:bg-surface"
-					class:font-bold={mounted ? snapshot?.context?.font === font.id : currentFont === font.id}
+					class="flex items-center gap-2 w-full px-2 py-1.5 text-left rounded-sm transition-colors hover:bg-surface {text({ size: 'xs' })}"
+					class:font-700={mounted ? snapshot?.context?.font === font.id : currentFont === font.id}
 					class:text-accent={mounted ? snapshot?.context?.font === font.id : currentFont === font.id}
 				>
 					<span class="flex flex-col">
 						<span>{font.name}</span>
-						<span class="text-2xs text-text-subtle">{font.category}</span>
+						<span class="{label({ size: '2xs', color: 'subtle' })}">{font.category}</span>
 					</span>
 				</button>
 			{/each}

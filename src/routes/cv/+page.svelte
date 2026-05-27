@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { heading, text, label } from '$lib/styles/typography';
 	import { cvData, type CVEntry } from '$lib/data/cv';
 	import { tools, type Tool } from '$lib/data/content';
 
@@ -26,28 +27,28 @@
 
 <div class="flex flex-col gap-2xl">
 	<header class="flex flex-col gap-sm">
-		<h1 class="font-sans text-2xl font-500 tracking-tight text-text">{cvData.name}</h1>
-		<p class="font-mono text-sm text-text-muted leading-relaxed max-w-prose">{cvData.summary}</p>
+		<h1 class={heading({ level: 'page' })}>{cvData.name}</h1>
+		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} max-w-prose`}>{cvData.summary}</p>
 	</header>
 
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">EXPERIENCE</h2>
-			<span class="font-mono text-2xs text-text-subtle">({experience.length})</span>
+			<h2 class={heading({ level: 'section' })}>EXPERIENCE</h2>
+			<span class={label({ size: '2xs', color: 'subtle' })}>({experience.length})</span>
 		</div>
 		<div class="flex flex-col gap-lg">
 			{#each experience as entry}
 				<div class="flex flex-col gap-xs">
 					<div class="flex items-baseline justify-between gap-sm">
-						<span class="text-sm font-500 text-text">{entry.title}</span>
-						<span class="font-mono text-2xs text-text-subtle whitespace-nowrap">{formatDateRange(entry.startDate, entry.endDate)}</span>
+						<span class={text({ size: 'sm', weight: 'medium' })}>{entry.title}</span>
+						<span class={`${label({ size: '2xs', color: 'subtle' })} whitespace-nowrap`}>{formatDateRange(entry.startDate, entry.endDate)}</span>
 					</div>
 					{#if entry.organization}
-						<span class="text-xs text-text-muted font-mono">{entry.organization}{entry.location ? ` · ${entry.location}` : ''}</span>
+						<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}{entry.location ? ` · ${entry.location}` : ''}</span>
 					{/if}
 					{#if entry.description}
-						<p class="text-sm text-text-secondary leading-relaxed">{entry.description}</p>
+						<p class={text({ size: 'sm', color: 'secondary' })}>{entry.description}</p>
 					{/if}
 				</div>
 			{/each}
@@ -57,18 +58,18 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">EDUCATION</h2>
-			<span class="font-mono text-2xs text-text-subtle">({education.length})</span>
+			<h2 class={heading({ level: 'section' })}>EDUCATION</h2>
+			<span class={label({ size: '2xs', color: 'subtle' })}>({education.length})</span>
 		</div>
 		<div class="flex flex-col gap-lg">
 			{#each education as entry}
 				<div class="flex flex-col gap-xs">
 					<div class="flex items-baseline justify-between gap-sm">
-						<span class="text-sm font-500 text-text">{entry.title}</span>
-						<span class="font-mono text-2xs text-text-subtle whitespace-nowrap">{formatDateRange(entry.startDate, entry.endDate)}</span>
+						<span class={text({ size: 'sm', weight: 'medium' })}>{entry.title}</span>
+						<span class={`${label({ size: '2xs', color: 'subtle' })} whitespace-nowrap`}>{formatDateRange(entry.startDate, entry.endDate)}</span>
 					</div>
 					{#if entry.organization}
-						<span class="text-xs text-text-muted font-mono">{entry.organization}</span>
+						<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
 					{/if}
 				</div>
 			{/each}
@@ -78,15 +79,15 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">TOOLS</h2>
+			<h2 class={heading({ level: 'section' })}>TOOLS</h2>
 		</div>
 		<div class="flex flex-col gap-md">
 			{#each Object.entries(toolsByCategory) as [category, categoryTools]}
 				<div class="flex flex-col gap-xs">
-					<span class="font-mono text-2xs uppercase tracking-wider text-text-subtle">{category}</span>
+					<span class={label({ size: '2xs', upper: true, color: 'subtle' })}>{category}</span>
 					<div class="flex flex-wrap gap-xs">
 						{#each categoryTools as tool}
-							<span class="inline-flex items-center gap-xs font-mono text-2xs font-medium uppercase tracking-wider text-text-muted px-xs py-2xs bg-bg-alt border border-color rounded-sm">{tool.name}</span>
+							<span class={`inline-flex items-center gap-xs ${label({ size: '2xs', upper: true, color: 'muted', weight: 'medium' })} px-xs py-2xs bg-bg-alt border border-color rounded-sm`}>{tool.name}</span>
 						{/each}
 					</div>
 				</div>
@@ -97,13 +98,13 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h2 class="font-sans text-xs font-600 tracking-widest text-text">LANGUAGES</h2>
+			<h2 class={heading({ level: 'section' })}>LANGUAGES</h2>
 		</div>
 		<div class="flex flex-wrap gap-md">
 			{#each cvData.languages as lang}
 				<div class="flex items-baseline gap-xs">
-					<span class="text-sm font-mono font-500 text-text">{lang.name}</span>
-					<span class="text-xs text-text-muted">{lang.level}</span>
+					<span class={text({ size: 'sm', family: 'mono', weight: 'medium' })}>{lang.name}</span>
+					<span class={text({ size: 'xs', color: 'muted' })}>{lang.level}</span>
 				</div>
 			{/each}
 		</div>

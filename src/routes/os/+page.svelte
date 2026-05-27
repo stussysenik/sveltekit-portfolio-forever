@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { text, label } from '$lib/styles/typography';
 	import { goto } from '$app/navigation';
 
 	interface Window {
@@ -55,7 +56,7 @@
 				class="flex flex-col items-center gap-1 p-2 rounded-md hover:bg-surface transition-colors bg-transparent border-none cursor-pointer"
 			>
 				<span class="text-2xl">{icon.icon}</span>
-				<span class="text-2xs font-mono text-text-muted">{icon.label}</span>
+				<span class="{label({ size: '2xs', color: 'muted' })}">{icon.label}</span>
 			</button>
 		{/each}
 	</div>
@@ -68,11 +69,11 @@
 			onclick={() => focusWindow(win.id)}
 		>
 			<div class="flex items-center justify-between px-2 py-1 border-b border-color bg-bg-alt rounded-t-md">
-				<span class="text-2xs font-mono text-text-muted">{win.title}</span>
+				<span class="{label({ size: '2xs', color: 'muted' })}">{win.title}</span>
 				<button onclick={() => closeWindow(win.id)} class="bg-transparent border-none cursor-pointer text-xs text-text-subtle hover:text-danger">&times;</button>
 			</div>
 			<div class="p-2">
-				<pre class="font-mono text-xs text-text-muted whitespace-pre-wrap">{win.content}</pre>
+				<pre class="{text({ size: 'xs', family: 'mono', color: 'muted' })} whitespace-pre-wrap">{win.content}</pre>
 			</div>
 		</div>
 	{/each}

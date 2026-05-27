@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 
-export const badge = cva('inline-flex items-center justify-center font-mono text-2xs font-semibold uppercase tracking-wide rounded-sm', {
+export const badge = cva('inline-flex items-center justify-center font-mono text-2xs font-600 uppercase tracking-wide rounded-sm', {
 	variants: {
 		variant: {
 			default: 'bg-surface border border-color text-text-secondary',

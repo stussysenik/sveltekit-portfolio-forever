@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { text, label } from '$lib/styles/typography';
 	import { goto } from '$app/navigation';
 
 	interface Command {
@@ -77,7 +78,7 @@
 				bind:value={query}
 				bind:this={inputEl}
 				placeholder="Type a command..."
-				class="w-full bg-bg-alt border border-color rounded-sm px-3 py-2 text-sm font-mono text-text outline-none focus:border-accent"
+				class="w-full bg-bg-alt border border-color rounded-sm px-3 py-2 outline-none focus:border-accent {text({ size: 'sm', family: 'mono', color: 'text' })}"
 			/>
 		</div>
 		{#if filtered.length > 0}
@@ -86,18 +87,18 @@
 					<li>
 						<button
 							onclick={() => { cmd.action(); close(); }}
-							class="w-full flex items-center justify-between px-3 py-2 text-sm rounded-sm transition-colors"
+							class="w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors {text({ size: 'sm' })}"
 							class:bg-accent-subtle={i === selectedIndex}
 							class:text-accent={i === selectedIndex}
 						>
 							<span>{cmd.label}</span>
-							<span class="text-2xs font-mono text-text-subtle">{cmd.keys}</span>
+							<span class="{label({ size: '2xs', color: 'subtle' })}">{cmd.keys}</span>
 						</button>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<div class="px-6 pb-4 text-sm text-text-muted">No commands found</div>
+			<div class="px-6 pb-4 {text({ size: 'sm', color: 'muted' })}">No commands found</div>
 		{/if}
 	</div>
 {/if}

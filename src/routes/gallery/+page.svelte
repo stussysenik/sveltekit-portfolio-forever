@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { galleryItems, type GalleryItem } from '$lib/data/content';
+	import { heading, text, label } from '$lib/styles/typography';
 
 	const categoryColors: Record<string, string> = {
 		design: 'var(--color-design)',
@@ -51,8 +52,8 @@
 <section>
 	<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 		<span class="text-accent text-sm">◆</span>
-		<h1 class="font-sans text-xs font-600 tracking-widest text-text">GALLERY</h1>
-		<span class="font-mono text-2xs text-text-subtle">({filteredItems.length})</span>
+		<h1 class={heading({ level: 'section' })}>GALLERY</h1>
+		<span class={label({ size: '2xs', color: 'subtle' })}>({filteredItems.length})</span>
 		<div class="ml-auto flex gap-xs">
 			{#each categories as cat}
 				<button
@@ -74,7 +75,7 @@
 					<span class="font-mono text-lg text-text-muted">{item.title.slice(0, 2)}</span>
 				</div>
 				<div class="flex items-baseline justify-between gap-xs px-0.5">
-					<span class="text-xs font-450 text-text">{item.title}</span>
+					<span class={text({ size: 'xs', weight: 'medium', color: 'text' })}>{item.title}</span>
 					<div class="flex gap-0.5">
 						{#each item.category as cat}
 							<span class="w-2 h-2 rounded-full inline-block" style="background:{categoryColors[cat] || 'var(--color-text-subtle)'}"></span>

@@ -73,19 +73,19 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="min-h-[80vh] p-md font-mono text-sm leading-relaxed cursor-text" style="font-family:'JetBrains Mono',monospace" onclick={focusTerminal}>
+<div class="min-h-[80vh] p-md font-mono text-sm leading-relaxed cursor-text" onclick={focusTerminal}>
 	<div>
 		{#each history as line}
 			<div class="flex gap-1 mb-1 whitespace-pre-wrap break-all" class:input-line={line.type === 'input'}>
 				{#if line.type === 'input'}
-					<span class="text-[#7aa2f7] font-bold select-none">➜ ~</span>
+					<span class="text-[#7aa2f7] font-700 select-none">➜ ~</span>
 				{/if}
 				<span>{@html line.content}</span>
 			</div>
 		{/each}
 	</div>
 	<div class="flex gap-1 items-center">
-		<span class="text-[#7aa2f7] font-bold select-none">➜ ~</span>
+		<span class="text-[#7aa2f7] font-700 select-none">➜ ~</span>
 		<input
 			bind:this={inputEl}
 			bind:value={currentInput}

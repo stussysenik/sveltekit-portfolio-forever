@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { profile } from '$lib/data/content';
+	import { heading, text, label } from '$lib/styles/typography';
 
 	const categories = [
 		{
@@ -66,16 +67,16 @@
 	<section>
 		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
 			<span class="text-accent text-sm">◆</span>
-			<h1 class="font-sans text-xs font-600 tracking-widest text-text">THINGS I LIKE</h1>
-			<span class="font-mono text-2xs text-text-subtle">curated list</span>
+			<h1 class={heading({ level: 'section' })}>THINGS I LIKE</h1>
+			<span class={label({ size: '2xs', color: 'subtle' })}>curated list</span>
 		</div>
 		<div class="flex flex-col gap-lg">
 			{#each categories as category}
 				<div>
-					<h2 class="font-mono text-xs text-text-muted uppercase tracking-wider mb-md">{category.title}</h2>
+					<h2 class={`${label({ size: 'xs', upper: true, color: 'muted' })} mb-md`}>{category.title}</h2>
 					<ul class="flex flex-col gap-xs">
 						{#each category.items as item}
-							<li class="text-sm text-text-secondary leading-relaxed">{item}</li>
+							<li class={text({ size: 'sm', color: 'secondary' })}>{item}</li>
 						{/each}
 					</ul>
 				</div>

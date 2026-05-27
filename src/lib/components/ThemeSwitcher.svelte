@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useMachine } from '@xstate/svelte';
+	import { text, label } from '$lib/styles/typography';
 	import { themeMachine, type Theme } from '$lib/machines';
 
 	const themes: { id: Theme; label: string; icon: string; description: string }[] = [
@@ -30,7 +31,7 @@
 <div class="relative inline-flex">
 	<button
 		onclick={() => isOpen = !isOpen}
-		class="bg-transparent border-none cursor-pointer font-mono text-2xs text-text-subtle hover:text-text transition-colors px-0.5"
+		class="bg-transparent border-none cursor-pointer {label({ size: '2xs', color: 'subtle' })} hover:text-text transition-colors px-0.5"
 		aria-label="Switch theme"
 	>
 		{themes.find(t => mounted ? (snapshot?.context?.theme === t.id) : (t.id === currentTheme))?.icon || '○'}
@@ -43,14 +44,14 @@
 			{#each themes as theme}
 				<button
 					onclick={() => { if (mounted && send) { send({ type: 'SET_THEME', theme: theme.id }); } else { currentTheme = theme.id; document.documentElement.setAttribute('data-theme', theme.id); localStorage.setItem('theme', theme.id); } isOpen = false; }}
-					class="flex items-center gap-2 w-full px-2 py-1.5 text-xs font-mono text-left rounded-sm transition-colors hover:bg-surface"
-					class:font-bold={mounted ? snapshot?.context?.theme === theme.id : currentTheme === theme.id}
+					class="flex items-center gap-2 w-full px-2 py-1.5 text-left rounded-sm transition-colors hover:bg-surface {text({ size: 'xs', family: 'mono' })}"
+					class:font-700={mounted ? snapshot?.context?.theme === theme.id : currentTheme === theme.id}
 					class:text-accent={mounted ? snapshot?.context?.theme === theme.id : currentTheme === theme.id}
 				>
 					<span>{theme.icon}</span>
 					<span class="flex flex-col">
 						<span>{theme.label}</span>
-						<span class="text-2xs text-text-subtle">{theme.description}</span>
+						<span class="{label({ size: '2xs', color: 'subtle' })}">{theme.description}</span>
 					</span>
 				</button>
 			{/each}

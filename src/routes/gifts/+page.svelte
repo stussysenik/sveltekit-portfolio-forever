@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { heading } from '$lib/styles/typography';
 	import { profile } from '$lib/data/content';
 </script>
 
@@ -8,9 +9,9 @@
 </svelte:head>
 
 <div class="flex justify-center py-4xl">
-	<article class="flex flex-col gap-xl max-w-prose" style="font-family:'Crimson Pro',Georgia,serif">
+	<article class="flex flex-col gap-xl max-w-prose font-serif">
 		<header>
-			<h1 class="text-3xl font-400 text-text tracking-tight">The Promise</h1>
+			<h1 class="{heading({ level: 'page' })}">The Promise</h1>
 		</header>
 		<div class="flex flex-col gap-lg text-lg leading-relaxed text-text-secondary">
 			<p>I build and design a lot of things with free value in mind. In return, you could send me kind gifts in the form of art supplies or film medium.</p>

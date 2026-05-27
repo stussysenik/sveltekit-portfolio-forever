@@ -104,7 +104,7 @@
 <!-- Fixed top frame -->
 <div class="fixed top-0 left-0 right-0 z-1000" style="background:color-mix(in srgb, var(--color-bg), transparent 15%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb, var(--border-color), transparent 50%)">
 	<div class="flex items-center justify-between" style="max-width:var(--container-max);margin:0 auto;padding:var(--space-sm) var(--container-padding)">
-		<a href="/" class="font-sans text-base md:text-lg font-450 tracking-tight text-text no-underline">{siteConfig.name}</a>
+		<a href="/" class="font-sans text-base md:text-lg font-500 tracking-tight text-text no-underline">{siteConfig.name}</a>
 		<div class="flex items-center gap-sm md:gap-lg relative">
 			<nav class="flex nowrap gap-0 md:gap-sm" aria-label="Main">
 				{#each mainNav as item}
@@ -121,7 +121,7 @@
 				onclick={toggleSocial}
 				aria-expanded={socialExpanded}
 				aria-label="Toggle social links"
-				class="flex items-center justify-center w-6 h-6 font-mono text-xs font-semibold text-text bg-transparent border border-text-muted rounded-sm cursor-pointer flex-shrink-0 transition-all hover:text-accent hover:border-accent"
+				class="flex items-center justify-center w-6 h-6 font-mono text-xs font-600 text-text bg-transparent border border-text-muted rounded-sm cursor-pointer flex-shrink-0 transition-all hover:text-accent hover:border-accent"
 			>
 				{socialExpanded ? '×' : '@'}
 			</button>
