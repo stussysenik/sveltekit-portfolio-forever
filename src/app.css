@@ -88,6 +88,7 @@
   --color-technology: oklch(0.540 0.200 260); /* hsl(220, 75%, 52%) */
   --color-art: oklch(0.720 0.160 85); /* hsl(45, 85%, 48%) */
   --color-film: oklch(0.540 0.160 300); /* hsl(275, 50%, 52%) */
+  --color-highlight: #2563EB; /* default blue, toggled to green via XState */
   --color-electric-green: #44D62C; /* Pantone 802 C */
   --color-orange: #F97242; /* Pantone 2026 C */
   --color-ocean: #B3EBF2;

@@ -6,54 +6,54 @@
 		{
 			title: 'BOOKS / READS',
 			items: [
-				'Pale Fire — Vladimir Nabokov',
-				'House of Leaves — Mark Z. Danielewski',
-				'Neuromancer — William Gibson',
-				'Design as Art — Bruno Munari',
-				'The Poetics of Space — Gaston Bachelard',
+				{ primary: 'Pale Fire', secondary: 'Vladimir Nabokov' },
+				{ primary: 'House of Leaves', secondary: 'Mark Z. Danielewski' },
+				{ primary: 'Neuromancer', secondary: 'William Gibson' },
+				{ primary: 'Design as Art', secondary: 'Bruno Munari' },
+				{ primary: 'The Poetics of Space', secondary: 'Gaston Bachelard' },
 			]
 		},
 		{
 			title: 'FILMS / DIRECTORS',
 			items: [
-				'Andrei Tarkovsky — Stalker, Mirror',
-				'Wong Kar-wai — Chungking Express, In the Mood for Love',
-				'David Lynch — Mulholland Drive, Twin Peaks',
-				'Satoshi Kon — Paprika, Perfect Blue',
-				'Béla Tarr — Sátántangó, Werckmeister Harmonies',
+				{ primary: 'Stalker, Mirror', secondary: 'Andrei Tarkovsky' },
+				{ primary: 'Chungking Express, In the Mood for Love', secondary: 'Wong Kar-wai' },
+				{ primary: 'Mulholland Drive, Twin Peaks', secondary: 'David Lynch' },
+				{ primary: 'Paprika, Perfect Blue', secondary: 'Satoshi Kon' },
+				{ primary: 'Sátántangó, Werckmeister Harmonies', secondary: 'Béla Tarr' },
 			]
 		},
 		{
 			title: 'MUSIC / SOUND',
 			items: [
-				'Aphex Twin — Selected Ambient Works',
-				'Oneohtrix Point Never — Again',
-				'Radiohead — Kid A / Amnesiac',
-				'Jon Hopkins — Singularity',
-				'Boards of Canada — Music Has the Right to Children',
+				{ primary: 'Selected Ambient Works', secondary: 'Aphex Twin' },
+				{ primary: 'Again', secondary: 'Oneohtrix Point Never' },
+				{ primary: 'Kid A / Amnesiac', secondary: 'Radiohead' },
+				{ primary: 'Singularity', secondary: 'Jon Hopkins' },
+				{ primary: 'Music Has the Right to Children', secondary: 'Boards of Canada' },
 			]
 		},
 		{
 			title: 'TOOLS / SOFTWARE',
 			items: [
-				'Three.js / React Three Fiber',
-				'Unreal Engine 5',
-				'Blender',
-				'Ableton Live',
-				'DaVinci Resolve',
-				'SvelteKit',
-				'Rust / WebGPU',
+				{ primary: 'Three.js / React Three Fiber', secondary: '3D on the web' },
+				{ primary: 'Unreal Engine 5', secondary: 'realtime rendering' },
+				{ primary: 'Blender', secondary: 'modeling & animation' },
+				{ primary: 'Ableton Live', secondary: 'production' },
+				{ primary: 'DaVinci Resolve', secondary: 'color & edit' },
+				{ primary: 'SvelteKit', secondary: 'the framework' },
+				{ primary: 'Rust / WebGPU', secondary: 'native compute' },
 			]
 		},
 		{
 			title: 'IDEAS / CONCEPTS',
 			items: [
-				'Cybernetic serendipity',
-				'Procedural generation as aesthetic practice',
-				'Liminal spaces in digital and physical',
-				'The aesthetics of imperfection / wabi-sabi',
-				'Slow technology / calm computing',
-				'Creative coding as a form of sketching',
+				{ primary: 'Cybernetic serendipity', secondary: 'the happy accident' },
+				{ primary: 'Procedural generation as aesthetic practice', secondary: 'code as brush' },
+				{ primary: 'Liminal spaces in digital and physical', secondary: 'threshold zones' },
+				{ primary: 'The aesthetics of imperfection', secondary: 'wabi-sabi' },
+				{ primary: 'Slow technology / calm computing', secondary: 'against urgency' },
+				{ primary: 'Creative coding as a form of sketching', secondary: 'thinking through making' },
 			]
 		},
 	];
@@ -63,24 +63,60 @@
 	<title>Likes · {profile.name}</title>
 </svelte:head>
 
-<div class="flex flex-col gap-xl max-w-prose">
-	<section>
-		<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
-			<span class="text-accent text-sm">◆</span>
-			<h1 class={heading({ level: 'section' })}>THINGS I LIKE</h1>
-			<span class={label({ size: '2xs', color: 'subtle' })}>curated list</span>
+<div class="flex flex-col" style="max-width:65ch">
+	<header class="mb-2xl">
+		<div class="flex items-baseline gap-sm mb-sm pb-sm border-b border-color">
+			<span class="text-accent text-sm leading-none">&#9670;</span>
+			<h1 class={heading({ level: 'page' })}>Things I Like</h1>
+			<span class={label({ size: 'xs', color: 'subtle' })}>[curated]</span>
 		</div>
-		<div class="flex flex-col gap-lg">
-			{#each categories as category}
-				<div>
-					<h2 class={`${label({ size: 'xs', upper: true, color: 'muted' })} mb-md`}>{category.title}</h2>
-					<ul class="flex flex-col gap-xs">
-						{#each category.items as item}
-							<li class={text({ size: 'sm', color: 'secondary' })}>{item}</li>
-						{/each}
-					</ul>
-				</div>
-			{/each}
-		</div>
-	</section>
+		<p class={text({ size: 'sm', color: 'muted', leading: 'relaxed' })}>
+			A living index of books, films, music, tools, and ideas. Each entry a signal in the noise.
+		</p>
+	</header>
+
+	<div class="flex flex-col">
+		{#each categories as category, ci}
+			<section class="likes-section" class:likes-section-last={ci === categories.length - 1}>
+				<h2 class={label({ size: 'sm', upper: true, color: 'muted' })}>{category.title}</h2>
+				<ul class="likes-list">
+					{#each category.items as item}
+						<li class="likes-item">
+							<span class={text({ size: 'sm', weight: 'medium', color: 'text', leading: 'snug' })}>{item.primary}</span>
+							<span class={label({ size: '2xs', color: 'subtle' })}>{item.secondary}</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/each}
+	</div>
 </div>
+
+<style>
+	.likes-section {
+		padding: var(--space-lg) 0;
+		border-bottom: 1px solid var(--border-color-subtle);
+	}
+	.likes-section-last {
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+	.likes-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xs);
+		margin-top: var(--space-sm);
+	}
+	.likes-item {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-sm);
+	}
+	.likes-item::before {
+		content: '—';
+		color: var(--color-text-subtle);
+		opacity: 0.35;
+		flex-shrink: 0;
+	}
+</style>

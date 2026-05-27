@@ -21,7 +21,7 @@
 			<span class={label({ size: 'sm', color: 'subtle' })}>{profile.location}</span>
 		</div>
 	</div>
-	<div class="flex-1 flex justify-center items-center min-w-[280px] max-w-[600px] relative" style="flex:1 1 280px">
+	<div class="flex-1 flex justify-center items-center min-w-0 overflow-hidden relative" style="flex:1 1 280px;max-width:600px">
 		<div class="absolute w-4/5 h-4/5 rounded-full opacity-15 -z-1" style="background:radial-gradient(circle, var(--color-accent-subtle), transparent)"></div>
 		<AsciiDonut />
 	</div>

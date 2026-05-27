@@ -112,4 +112,5 @@ export type LabelVariants = VariantProps<typeof label>;
 // ---- LINK ----
 // Re-exported for convenience — primary definition lives in variants.ts
 
-export { link } from './variants';
+export { link, easing, badge, card, techLabel } from './variants';
+export type { EasingVariants } from './variants';

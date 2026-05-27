@@ -1,5 +1,29 @@
 import { cva } from 'class-variance-authority';
 
+export const easing = cva('transition-all', {
+	variants: {
+		curve: {
+			default:        '[transition-timing-function:cubic-bezier(0.25,0.1,0.25,1)]',
+			'compute-in':  '[transition-timing-function:cubic-bezier(0.4,0,1,1)]',
+			'compute-out': '[transition-timing-function:cubic-bezier(0,0,0.2,1)]',
+			organic:       '[transition-timing-function:cubic-bezier(0.25,0.46,0.45,0.94)]',
+			spring:        '[transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]',
+			glitch:        '[transition-timing-function:cubic-bezier(0.7,0,0.3,1)]',
+			'snap-back':   '[transition-timing-function:cubic-bezier(0.68,-0.55,0.265,1.55)]',
+		},
+		duration: {
+			instant: 'duration-50',
+			fast:    'duration-120',
+			normal:  'duration-220',
+			slow:    'duration-400',
+			slower:  'duration-600',
+		},
+	},
+	defaultVariants: { curve: 'default', duration: 'normal' },
+});
+
+export type EasingVariants = typeof easing;
+
 export const badge = cva('inline-flex items-center justify-center font-mono text-2xs font-600 uppercase tracking-wide rounded-sm', {
 	variants: {
 		variant: {
