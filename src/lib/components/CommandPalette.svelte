@@ -1,104 +1,200 @@
 <script lang="ts">
-	import { text, label } from '$lib/styles/typography';
 	import { goto } from '$app/navigation';
+	import { text, label } from '$lib/styles/typography';
 
-	interface Command {
-		keys: string;
+	interface PaletteItem {
+		id: string;
 		label: string;
-		action: () => void;
-		category: 'navigation' | 'action';
+		detail: string;
+		href?: string;
+		refs?: string[];
 	}
+
+	const pages: PaletteItem[] = [
+		{ id: 'home', label: 'Home', detail: '/', href: '/' },
+		{ id: 'process', label: 'Process', detail: '/process — how I build', href: '/process', refs: ['works', 'talks', 'terminal'] },
+		{ id: 'works', label: 'Works', detail: '/works — projects & demos', href: '/works', refs: ['process', 'talks', 'labs'] },
+		{ id: 'talks', label: 'Talks', detail: '/talks — speaking & interviews', href: '/talks', refs: ['works', 'process'] },
+		{ id: 'blog', label: 'Blog', detail: '/blog — writing & notes', href: '/blog', refs: ['now', 'books'] },
+		{ id: 'photography', label: 'Photography', detail: '/photography — visual log', href: '/photography', refs: ['now', 'books', 'gallery'] },
+		{ id: 'books', label: 'Books', detail: '/books — what I read', href: '/books', refs: ['blog', 'likes'] },
+		{ id: 'likes', label: 'Likes', detail: '/likes — films, music, tools', href: '/likes', refs: ['books', 'gallery'] },
+		{ id: 'now', label: 'Now', detail: '/now — what I&apos;m doing', href: '/now', refs: ['process', 'blog'] },
+		{ id: 'cv', label: 'CV', detail: '/cv — experience & skills', href: '/cv', refs: ['works', 'talks'] },
+		{ id: 'gifts', label: 'Gifts', detail: '/gifts — creative exchange', href: '/gifts', refs: ['process'] },
+		{ id: 'terminal', label: 'Terminal', detail: '/terminal — CLI emulator', href: '/terminal', refs: ['os', 'scratchpad'] },
+		{ id: 'gallery', label: 'Gallery', detail: '/gallery — visual works', href: '/gallery', refs: ['photography', 'likes'] },
+		{ id: 'labs', label: 'Labs', detail: '/labs — experiments', href: '/labs', refs: ['works', 'terminal'] },
+		{ id: 'os', label: 'OS', detail: '/os — desktop simulation', href: '/os', refs: ['terminal', 'scratchpad'] },
+		{ id: 'scratchpad', label: 'Scratchpad', detail: '/scratchpad — notes', href: '/scratchpad', refs: ['terminal', 'os'] },
+		{ id: 'admin', label: 'Admin', detail: '/admin — config', href: '/admin' },
+	];
 
 	let isOpen = $state(false);
 	let query = $state('');
 	let selectedIndex = $state(0);
-	let pressedKeys: string[] = [];
-	let commandSequence = '';
-
-	const commands: Command[] = [
-		{ keys: 'g h', label: 'Go Home', action: () => goto('/'), category: 'navigation' },
-		{ keys: 'g w', label: 'Go to Works', action: () => goto('/works'), category: 'navigation' },
-		{ keys: 'g t', label: 'Go to Talks', action: () => goto('/talks'), category: 'navigation' },
-		{ keys: 'g c', label: 'Go to CV', action: () => goto('/cv'), category: 'navigation' },
-		{ keys: 'g b', label: 'Go to Blog', action: () => goto('/blog'), category: 'navigation' },
-		{ keys: 'g p', label: 'Go to Process', action: () => goto('/process'), category: 'navigation' },
-		{ keys: 'g g', label: 'Go to Gallery', action: () => goto('/gallery'), category: 'navigation' },
-		{ keys: 'g l', label: 'Go to Likes', action: () => goto('/likes'), category: 'navigation' },
-		{ keys: 'g o', label: 'Go to OS', action: () => goto('/os'), category: 'navigation' },
-		{ keys: 'g x', label: 'Go to Terminal', action: () => goto('/terminal'), category: 'navigation' },
-	];
+	let inputEl = $state<HTMLInputElement | null>(null);
 
 	function open() { isOpen = true; query = ''; selectedIndex = 0; }
 	function close() { isOpen = false; query = ''; }
 
-	let inputEl = $state<HTMLInputElement | null>(null);
-
 	$effect(() => {
-		if (isOpen) {
-			requestAnimationFrame(() => inputEl?.focus());
-		}
+		if (isOpen) requestAnimationFrame(() => inputEl?.focus());
 	});
 
 	$effect(() => {
 		function handler(e: KeyboardEvent) {
-			if (e.key === '?' && !e.metaKey && !e.ctrlKey) {
+			if (e.metaKey && e.key === 'k') {
 				e.preventDefault();
 				isOpen ? close() : open();
 				return;
 			}
-			if (e.key === 'Escape' && isOpen) {
-				close();
+			if (e.metaKey && e.key === 'p') {
+				e.preventDefault();
+				isOpen ? close() : open();
 				return;
 			}
+			if (e.key === 'Escape' && isOpen) { close(); return; }
 			if (isOpen) {
-				if (e.key === 'ArrowDown') { e.preventDefault(); selectedIndex = Math.min(selectedIndex + 1, filtered.length - 1); return; }
+				if (e.key === 'ArrowDown') { e.preventDefault(); selectedIndex = Math.min(selectedIndex + 1, items.length - 1); return; }
 				if (e.key === 'ArrowUp') { e.preventDefault(); selectedIndex = Math.max(selectedIndex - 1, 0); return; }
-				if (e.key === 'Enter') { e.preventDefault(); if (filtered[selectedIndex]) { filtered[selectedIndex].action(); close(); } return; }
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					const item = items[selectedIndex];
+					if (item?.href) { close(); goto(item.href); }
+					return;
+				}
 			}
 		}
 		window.addEventListener('keydown', handler);
 		return () => window.removeEventListener('keydown', handler);
 	});
 
-	let filtered = $derived(
-		commands.filter(c =>
-			!query || c.label.toLowerCase().includes(query.toLowerCase()) || c.keys.includes(query)
-		)
+	let items = $derived(
+		query
+			? pages.filter(p =>
+				p.label.toLowerCase().includes(query.toLowerCase()) ||
+				p.detail.toLowerCase().includes(query.toLowerCase()) ||
+				p.id.toLowerCase().includes(query.toLowerCase()) ||
+				(p.refs || []).some(r => r.toLowerCase().includes(query.toLowerCase()))
+			)
+			: pages
 	);
 </script>
 
 {#if isOpen}
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="fixed inset-0 z-1001 bg-black/30" role="presentation" onclick={close}></div>
-	<div class="fixed top-1/4 left-1/2 -translate-x-1/2 z-1002 w-full max-w-md bg-bg border border-color rounded-lg shadow-lg">
-		<div class="p-4">
+	<div class="palette-overlay" role="presentation" onclick={close}></div>
+	<div class="palette">
+		<div class="palette-header">
 			<input
 				type="text"
 				bind:value={query}
 				bind:this={inputEl}
-				placeholder="Type a command..."
-				class="w-full bg-bg-alt border border-color rounded-sm px-3 py-2 outline-none focus:border-accent {text({ size: 'sm', family: 'mono', color: 'text' })}"
+				placeholder="Jump to page..."
+				class="palette-input"
 			/>
+			<span class="palette-hint">Cmd+K</span>
 		</div>
-		{#if filtered.length > 0}
-			<ul class="max-h-64 overflow-y-auto px-2 pb-2">
-				{#each filtered as cmd, i}
+		{#if items.length > 0}
+			<ul class="palette-list">
+				{#each items as item, i}
 					<li>
 						<button
-							onclick={() => { cmd.action(); close(); }}
-							class="w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors {text({ size: 'sm' })}"
-							class:bg-accent-subtle={i === selectedIndex}
-							class:text-accent={i === selectedIndex}
+							onclick={() => { close(); if (item.href) goto(item.href); }}
+							class="palette-item"
+							class:selected={i === selectedIndex}
 						>
-							<span>{cmd.label}</span>
-							<span class="{label({ size: '2xs', color: 'subtle' })}">{cmd.keys}</span>
+							<div class="palette-item-left">
+								<span class="palette-item-label">{item.label}</span>
+								<span class="palette-item-detail">{item.detail}</span>
+							</div>
+							{#if item.refs}
+								<div class="palette-item-refs">
+									{#each item.refs as ref}
+										<span class="palette-ref">→ {ref}</span>
+									{/each}
+								</div>
+							{/if}
 						</button>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<div class="px-6 pb-4 {text({ size: 'sm', color: 'muted' })}">No commands found</div>
+			<div class="palette-empty">No pages match "{query}"</div>
 		{/if}
 	</div>
 {/if}
+
+<style>
+	.palette-overlay {
+		position: fixed; inset: 0; z-index: 2000;
+		background: hsl(0 0% 0% / 0.25);
+		backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+	}
+	.palette {
+		position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+		z-index: 2001; width: 100%; max-width: 520px;
+		background: var(--color-bg); border: 1px solid var(--border-color);
+		border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+		overflow: hidden;
+	}
+	.palette-header {
+		display: flex; align-items: center; gap: var(--space-sm);
+		padding: var(--space-sm) var(--space-md);
+		border-bottom: 1px solid var(--border-color-subtle);
+	}
+	.palette-input {
+		flex: 1; background: transparent; border: none; outline: none;
+		font-family: var(--font-mono); font-size: var(--font-size-sm);
+		color: var(--color-text); padding: var(--space-xs) 0;
+	}
+	.palette-input::placeholder { color: var(--color-text-subtle); }
+	.palette-hint {
+		font-family: var(--font-mono); font-size: var(--font-size-2xs);
+		color: var(--color-text-subtle); background: var(--color-bg-alt);
+		padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-xs);
+		border: 1px solid var(--border-color-subtle);
+	}
+	.palette-list {
+		list-style: none; max-height: 320px; overflow-y: auto;
+		padding: var(--space-xs);
+	}
+	.palette-item {
+		display: flex; align-items: center; justify-content: space-between;
+		width: 100%; text-align: left; background: transparent; border: none;
+		padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm);
+		cursor: pointer; transition: background var(--duration-fast) var(--easing);
+		gap: var(--space-md);
+	}
+	.palette-item:hover, .palette-item.selected {
+		background: var(--color-bg-alt);
+	}
+	.palette-item-left {
+		display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0;
+	}
+	.palette-item-label {
+		font-family: var(--font-sans); font-size: var(--font-size-sm);
+		font-weight: 500; color: var(--color-text);
+	}
+	.palette-item-detail {
+		font-family: var(--font-mono); font-size: var(--font-size-2xs);
+		color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+	}
+	.palette-item-refs {
+		display: none; gap: var(--space-xs); flex-shrink: 0;
+	}
+	.palette-ref {
+		font-family: var(--font-mono); font-size: var(--font-size-2xs);
+		color: var(--color-text-subtle);
+	}
+	.palette-empty {
+		padding: var(--space-lg) var(--space-md);
+		font-family: var(--font-mono); font-size: var(--font-size-xs);
+		color: var(--color-text-muted); text-align: center;
+	}
+
+	@media (min-width: 640px) {
+		.palette { top: 25%; }
+		.palette-item-refs { display: flex; }
+	}
+</style>

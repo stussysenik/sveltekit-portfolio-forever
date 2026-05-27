@@ -4,7 +4,7 @@ import type { PortableTextBlock } from '@portabletext/types';
 export interface SanityPost {
         _id: string;
         title: string;
-        slug: string;
+        slug: { current: string; _type?: string };
         publishedAt: string;
         excerpt?: string;
         tags?: string[];

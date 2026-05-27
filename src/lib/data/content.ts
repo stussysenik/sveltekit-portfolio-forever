@@ -287,7 +287,7 @@ b) Designing novel, effective interactive experiences that challenge the status 
 // Site Configuration
 export const siteConfig = {
         name: profile.name,
-        title: profile.name,
+        title: "Portfolio Forever",
         tagline: profile.taglines[0].text,
 };
 

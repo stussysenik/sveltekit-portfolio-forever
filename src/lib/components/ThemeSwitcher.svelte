@@ -1,60 +1,81 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useMachine } from '@xstate/svelte';
-	import { text, label } from '$lib/styles/typography';
 	import { themeMachine, type Theme } from '$lib/machines';
 
-	const themes: { id: Theme; label: string; icon: string; description: string }[] = [
-		{ id: 'accessible', label: 'Accessible', icon: '◎', description: 'High contrast WCAG AAA' },
-		{ id: 'minimal', label: 'Minimal', icon: '○', description: 'Clean and refined' },
-		{ id: 'terminal', label: 'Terminal', icon: '▣', description: 'Developer dark mode' },
-	];
-
 	let isOpen = $state(false);
-	let currentTheme = $state<Theme>('minimal');
 	let snapshot = $state<any>(null);
 	let send = $state<any>(null);
 	let mounted = $state(false);
 
 	onMount(() => {
 		mounted = true;
-		const saved = localStorage.getItem('theme') as Theme | null;
-		if (saved && ['minimal', 'terminal', 'accessible'].includes(saved)) {
-			currentTheme = saved;
-		}
-		const machine = useMachine(themeMachine);
-		snapshot = machine.snapshot;
-		send = machine.send;
+		const m = useMachine(themeMachine);
+		snapshot = m.snapshot;
+		send = m.send;
 	});
+
+	function setTheme(t: Theme) {
+		if (mounted && send) send({ type: 'SET_THEME', theme: t });
+		else { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+		isOpen = false;
+	}
 </script>
 
 <div class="relative inline-flex">
 	<button
 		onclick={() => isOpen = !isOpen}
-		class="bg-transparent border-none cursor-pointer {label({ size: '2xs', color: 'subtle' })} hover:text-text transition-colors px-0.5"
+		class="switcher-btn"
 		aria-label="Switch theme"
 	>
-		{themes.find(t => mounted ? (snapshot?.context?.theme === t.id) : (t.id === currentTheme))?.icon || '○'}
+		{mounted ? (snapshot?.context?.theme === 'terminal' ? '🌙' : '☀️') : '☀️'}
 	</button>
 	{#if isOpen}
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="fixed inset-0 z-10" role="presentation" onclick={() => isOpen = false}></div>
-		<div class="absolute bottom-full right-0 mb-1 bg-bg border border-color rounded-md p-1 shadow-lg z-20 min-w-[160px]">
-			{#each themes as theme}
-				<button
-					onclick={() => { if (mounted && send) { send({ type: 'SET_THEME', theme: theme.id }); } else { currentTheme = theme.id; document.documentElement.setAttribute('data-theme', theme.id); localStorage.setItem('theme', theme.id); } isOpen = false; }}
-					class="flex items-center gap-2 w-full px-2 py-1.5 text-left rounded-sm transition-colors hover:bg-surface {text({ size: 'xs', family: 'mono' })}"
-					class:font-700={mounted ? snapshot?.context?.theme === theme.id : currentTheme === theme.id}
-					class:text-accent={mounted ? snapshot?.context?.theme === theme.id : currentTheme === theme.id}
-				>
-					<span>{theme.icon}</span>
-					<span class="flex flex-col">
-						<span>{theme.label}</span>
-						<span class="{label({ size: '2xs', color: 'subtle' })}">{theme.description}</span>
-					</span>
-				</button>
-			{/each}
+		<div class="switcher-drop">
+			<button
+				onclick={() => setTheme('minimal')}
+				class="switcher-item"
+				class:active={mounted && snapshot?.context?.theme === 'minimal'}
+			>
+				<span>☀️</span>
+				<span>Light</span>
+			</button>
+			<button
+				onclick={() => setTheme('terminal')}
+				class="switcher-item"
+				class:active={mounted && snapshot?.context?.theme === 'terminal'}
+			>
+				<span>🌙</span>
+				<span>Dark</span>
+			</button>
 		</div>
 	{/if}
 </div>
+
+<style>
+	.switcher-btn {
+		background: transparent; border: none; cursor: pointer;
+		font-size: var(--font-size-2xs); padding: 0 2px;
+		line-height: 1; filter: grayscale(0.3);
+		transition: filter 100ms linear;
+	}
+	.switcher-btn:hover { filter: grayscale(0); }
+	.switcher-drop {
+		position: absolute; bottom: calc(100% + 4px); right: 0;
+		background: var(--color-bg); border: 1px solid var(--border-color);
+		border-radius: var(--radius-sm); padding: var(--space-2xs);
+		box-shadow: var(--shadow-md); z-index: 110; min-width: 90px;
+		display: flex; flex-direction: column; gap: 1px;
+	}
+	.switcher-item {
+		display: flex; align-items: center; gap: var(--space-xs);
+		width: 100%; text-align: left; background: transparent; border: none;
+		padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-xs);
+		font-family: var(--font-mono); font-size: var(--font-size-2xs);
+		color: var(--color-text-muted); cursor: pointer;
+		transition: all 100ms linear;
+	}
+	.switcher-item:hover { background: var(--color-bg-alt); }
+	.switcher-item.active { color: var(--color-text); font-weight: 600; }
+</style>

@@ -1,11 +1,11 @@
 import { setup, assign } from 'xstate';
 
-export type Font = 'inter' | 'crimson' | 'jetbrains' | 'fira' | 'space';
+export type Font = 'inter' | 'jetbrains';
 
 function getStoredFont(): Font {
 	if (typeof document === 'undefined') return 'inter';
 	const saved = localStorage.getItem('preferred-font') as Font | null;
-	if (saved && ['inter', 'crimson', 'jetbrains', 'fira', 'space'].includes(saved)) {
+	if (saved && ['inter', 'jetbrains'].includes(saved)) {
 		return saved;
 	}
 	return 'inter';
@@ -37,7 +37,7 @@ export const fontMachine = setup({
 			actions: [
 				assign({
 					font: ({ context }) => {
-						const fonts: Font[] = ['inter', 'crimson', 'jetbrains', 'fira', 'space'];
+						const fonts: Font[] = ['inter', 'jetbrains'];
 						const idx = fonts.indexOf(context.font);
 						return fonts[(idx + 1) % fonts.length];
 					}

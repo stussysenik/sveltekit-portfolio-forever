@@ -3,13 +3,12 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { useMachine } from '@xstate/svelte';
 	import { siteConfig, socialLinks, profile } from '$lib/data/content';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import ShellHeader from '$lib/components/ShellHeader.svelte';
 	import ShellFooter from '$lib/components/ShellFooter.svelte';
-	import Elevator from '$lib/components/Elevator.svelte';
 	import { highlightMachine } from '$lib/machines/highlight';
 	import { overlapDetector } from '$lib/utils/overlap-detector';
 
@@ -31,24 +30,22 @@
 		document.documentElement.scrollTop = 0;
 	});
 
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
+
 	function handleGlobalKeydown(e: KeyboardEvent) {
 		if (typeof document === 'undefined') return;
 		if (e.ctrlKey && e.shiftKey && e.altKey && e.code === 'KeyD') {
 			e.preventDefault();
 			overlapDetector.toggle();
 			return;
-		}
-		const active = document.activeElement;
-		if (
-			active?.tagName === 'INPUT' ||
-			active?.tagName === 'TEXTAREA' ||
-			active?.getAttribute('contenteditable') === 'true'
-		) {
-			return;
-		}
-		if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-			e.preventDefault();
-			window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }));
 		}
 	}
 </script>
@@ -68,8 +65,6 @@
 <main class="shell-main">
 	{@render children()}
 </main>
-
-<Elevator showAfter={600} />
 
 <ShellFooter {currentPath} />
 

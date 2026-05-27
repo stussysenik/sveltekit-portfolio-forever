@@ -1,11 +1,11 @@
 import { setup, assign } from 'xstate';
 
-export type Theme = 'minimal' | 'terminal' | 'accessible';
+export type Theme = 'minimal' | 'terminal';
 
 function getStoredTheme(): Theme {
 	if (typeof document === 'undefined') return 'minimal';
 	const saved = localStorage.getItem('theme') as Theme | null;
-	if (saved && ['minimal', 'terminal', 'accessible'].includes(saved)) {
+	if (saved && ['minimal', 'terminal'].includes(saved)) {
 		return saved;
 	}
 	return 'minimal';
@@ -37,7 +37,7 @@ export const themeMachine = setup({
 			actions: [
 				assign({
 					theme: ({ context }) => {
-						const themes: Theme[] = ['minimal', 'terminal', 'accessible'];
+						const themes: Theme[] = ['minimal', 'terminal'];
 						const idx = themes.indexOf(context.theme);
 						return themes[(idx + 1) % themes.length];
 					}

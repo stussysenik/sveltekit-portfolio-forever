@@ -7,8 +7,8 @@
 	let A = 0;
 	let B = 0;
 
-	const width = 80;
-	const height = 40;
+	const width = 64;
+	const height = 32;
 	const bufferSize = width * height;
 	const TAU = Math.PI * 2;
 

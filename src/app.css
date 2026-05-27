@@ -103,9 +103,11 @@
   --border-color: oklch(0.910 0.002 80); /* #E5E5E5 */
   --border-color-strong: oklch(0.670 0.005 285); /* #A3A3A3 */
   --border-color-subtle: oklch(0.970 0.002 80); /* #F5F5F4 */
+  --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --radius-xl: 16px;
   --shadow-sm: 0 1px 3px hsl(220, 15%, 15%, 0.03);
   --shadow-md: 0 4px 16px hsl(220, 15%, 15%, 0.06);
   --shadow-lg: 0 8px 32px hsl(220, 15%, 15%, 0.08);
@@ -812,7 +814,15 @@ a:focus-visible {
 }
 
 .mb-2xl {
-  margin-bottom: var(--space-2xl);
+	margin-bottom: var(--space-2xl);
+}
+
+.mb-3xl {
+	margin-bottom: var(--space-3xl);
+}
+
+.mb-section-gap {
+	margin-bottom: var(--section-gap);
 }
 
 /* Padding */
@@ -1016,4 +1026,50 @@ a:focus-visible {
     repeating-linear-gradient(90deg, oklch(0.65 0.25 25 / 0.08) 0 1px, transparent 1px var(--grid-gap)),
     repeating-linear-gradient(oklch(0.65 0.25 25 / 0.04) 0 1px, transparent 1px 8px);
   background-size: calc(100% / var(--grid-columns)) 100%, 100% 8px;
+}
+
+/* ---- LAYER 14: View Transitions API ---- */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; transform: scale(0.99); filter: blur(4px); }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; transform: scale(1.01); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.05s;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+/* Named view transitions for specific elements */
+.movie-poster {
+  view-transition-name: movie-poster;
+}
+
+.gallery-item {
+  view-transition-name: gallery-item;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.001s;
+  }
 }

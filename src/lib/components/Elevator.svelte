@@ -42,7 +42,7 @@
 			const eased = 1 - Math.pow(1 - progress, 3);
 			const current = start * (1 - eased);
 			window.scrollTo(0, current);
-			currentFloor = Math.ceil((totalFloors * (1 - eased)));
+			currentFloor = Math.ceil(totalFloors * (1 - eased));
 
 			if (progress < 1) {
 				requestAnimationFrame(animate);
@@ -62,10 +62,52 @@
 {#if visible}
 	<button
 		onclick={goToTop}
-		class="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-3 py-2 bg-surface border border-color rounded-md shadow-md {text({ size: 'xs', family: 'mono', color: 'muted' })} hover:text-accent hover:border-accent transition-all"
 		aria-label="Back to top"
+		class="elevator"
 	>
-		<span class="text-xs" aria-hidden="true">↑</span>
-		<span class="{text({ size: '2xs' })}">{currentFloor}/{totalFloors || '~'}</span>
+		<span class="elevator-arrow" aria-hidden="true">&#8593;</span>
+		<span class="elevator-floor">{currentFloor || '—'}</span>
 	</button>
 {/if}
+
+<style>
+	.elevator {
+		position: fixed;
+		bottom: calc(var(--space-sm) + 32px);
+		right: var(--space-sm);
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		padding: var(--space-xs) var(--space-sm);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-2xs);
+		color: var(--color-text-muted);
+		background: color-mix(in srgb, var(--color-surface), transparent 20%);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		border: 1px solid color-mix(in srgb, var(--border-color), transparent 50%);
+		border-radius: var(--radius-sm);
+		cursor: pointer;
+		transition:
+			color var(--duration-fast) cubic-bezier(0,0,0.2,1),
+			border-color var(--duration-fast) cubic-bezier(0,0,0.2,1),
+			background var(--duration-fast) cubic-bezier(0,0,0.2,1);
+	}
+	.elevator:hover {
+		color: var(--color-highlight);
+		border-color: color-mix(in srgb, var(--color-highlight), transparent 60%);
+		background: color-mix(in srgb, var(--color-highlight), transparent 94%);
+	}
+	.elevator:active {
+		transform: scale(0.96);
+	}
+	.elevator-arrow {
+		font-size: var(--font-size-xs);
+		line-height: 1;
+	}
+	.elevator-floor {
+		font-variant-numeric: tabular-nums;
+		opacity: 0.6;
+	}
+</style>
