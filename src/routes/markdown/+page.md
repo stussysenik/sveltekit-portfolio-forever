@@ -1,7 +1,13 @@
 ---
+route: markdown
 title: Markdown Content Example
 description: Demonstrating .md content pages with mdsvex
 ---
+
+<svelte:head>
+	<title>Markdown Content Example — Stüssy Senik</title>
+	<meta name="description" content="Demonstrating .md content pages with mdsvex" />
+</svelte:head>
 
 <script>
   import AsciiDonut from '$lib/components/AsciiDonut.svelte';
@@ -34,7 +40,7 @@ console.log(message);
 
 ### Frontmatter
 
-The frontmatter block at the top provides metadata like title and description, which SvelteKit can use for SEO and routing.
+The frontmatter block at the top provides metadata like `route`, `title`, and `description`. The `route` field declares the URL slug where this page lives, while `title` and `description` are used in `<svelte:head>` for SEO.
 
 ---
 

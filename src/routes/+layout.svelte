@@ -16,12 +16,14 @@
 	const mainNav = [
 		{ href: '/process', label: 'process' },
 		{ href: '/works', label: 'works' },
+		{ href: '/now', label: 'now' },
 		{ href: '/talks', label: 'talks' },
 		{ href: '/likes', label: 'likes' },
 		{ href: '/blog', label: 'blog' },
 		{ href: '/gifts', label: 'gifts' },
 		{ href: '/cv', label: 'cv' },
 		{ href: '/terminal', label: 'terminal' },
+		{ href: '/markdown', label: 'markdown' },
 	];
 
 	let currentPath = $state('');
