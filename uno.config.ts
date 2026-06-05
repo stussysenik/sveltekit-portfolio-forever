@@ -33,6 +33,18 @@ export default defineConfig({
     }),
   ],
   theme: {
+    // The right-rail TOC is the only responsive `xl:` consumer and it is meant
+    // to hide below 1200px (see TableOfContents.svelte). presetWind's default
+    // `xl` is 1280px, which left a 1200–1280px dead zone where the TOC vanished
+    // on common laptop viewports. Pin `xl` to 1200px to match that intent;
+    // the other breakpoints keep their presetWind defaults.
+    breakpoints: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1200px',
+      '2xl': '1536px',
+    },
     colors: {
       bg: 'oklch(0.985 0.002 80)',
       'bg-alt': 'oklch(0.970 0.002 80)',
