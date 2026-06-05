@@ -29,6 +29,9 @@
             title: "FYOA: Find your own answer",
             url: "https://perplexica.stussysenik.com",
             category: "music",
+            // GitHub-auth-gated + sends X-Frame-Options: DENY, so it can't be
+            // iframed — use a static preview screenshot like the other gated apps.
+            preview: "/previews/perplexica.png",
         },
         {
             title: "Spinning wheel AR filter",

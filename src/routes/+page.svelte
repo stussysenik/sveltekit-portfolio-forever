@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { sortedWorks, processSteps, profile, formatDate, getHighlight } from '$lib/data/content';
+	import { sortedWorks, profile, formatDate, getHighlight } from '$lib/data/content';
 	import { cvData } from '$lib/data/cv';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
+	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
 	import { heading, text, label } from '$lib/styles/typography';
 
 	// Compact previews for sections whose full data lives in their own routes.
@@ -66,14 +67,7 @@
 	<section id="process" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
 		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} mb-md`}>REMIX, RE-THINK RE:IMAGINE</p>
-		<ol class="flex flex-col gap-xs">
-			{#each processSteps as step}
-				<li class="flex items-baseline gap-sm">
-					<span class={`${label({ size: 'xs', color: 'accent' })} min-w-[2.5ch]`}>{step.number}</span>
-					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{step.title}</span>
-				</li>
-			{/each}
-		</ol>
+		<ProcessCycle compact />
 	</section>
 
 	<!-- LIKES (parent) — photos + books nest underneath -->
