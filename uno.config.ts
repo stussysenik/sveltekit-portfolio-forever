@@ -1,5 +1,16 @@
 import { defineConfig, presetAttributify, presetWind, presetTypography } from 'unocss'
 
+// Tachyons-style snap-to-grid spatial scale (px), ported from the production
+// astro-portfolio-forever config. Index 0..12 -> rem. Drives padding/margin
+// utilities so horizontal (ph/ml/mr) and vertical (pv/mt/mb) rhythm both snap
+// to the same proportional grid. Usable via attributify, e.g. <div pa3 mt5>.
+const tachyonsScale = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256]
+const rem = (i: string) => `${tachyonsScale[Number(i)] / 16}rem`
+const fSize: Record<string, string> = {
+  '1': '3rem', '2': '2.25rem', '3': '1.5rem',
+  '4': '1.25rem', '5': '1rem', '6': '.875rem',
+}
+
 export default defineConfig({
   presets: [
     presetWind(),
@@ -97,11 +108,25 @@ export default defineConfig({
     'leading-snug': 'leading-[1.2]',
     'leading-normal': 'leading-[1.55]',
     'leading-relaxed': 'leading-[1.7]',
+    // Tachyons line-length measures — ported from prod.
+    'measure': 'max-w-[30rem]',
+    'measure-narrow': 'max-w-[20rem]',
+    'measure-wide': 'max-w-[40rem]',
   },
   rules: [
     [/^font-(\d+)$/, ([, d]) => ({ 'font-weight': d })],
     [/^bg-theme-(\w+)$/, ([, name]) => ({ backgroundColor: `var(--color-${name})` })],
     [/^text-theme-(\w+)$/, ([, name]) => ({ color: `var(--color-${name})` })],
     [/^border-theme-(\w+)$/, ([, name]) => ({ borderColor: `var(--color-${name})` })],
+    // Tachyons snap-to-grid spacing (horizontal + vertical) — ported from prod.
+    [/^f([1-6])$/, ([, d]) => ({ 'font-size': fSize[d], 'line-height': '1.2' })],
+    [/^pa([0-9]|1[0-2])$/, ([, d]) => ({ padding: rem(d) })],
+    [/^ph([0-9]|1[0-2])$/, ([, d]) => ({ 'padding-left': rem(d), 'padding-right': rem(d) })],
+    [/^pv([0-9]|1[0-2])$/, ([, d]) => ({ 'padding-top': rem(d), 'padding-bottom': rem(d) })],
+    [/^ma([0-9]|1[0-2])$/, ([, d]) => ({ margin: rem(d) })],
+    [/^mt([0-9]|1[0-2])$/, ([, d]) => ({ 'margin-top': rem(d) })],
+    [/^mb([0-9]|1[0-2])$/, ([, d]) => ({ 'margin-bottom': rem(d) })],
+    [/^ml([0-9]|1[0-2])$/, ([, d]) => ({ 'margin-left': rem(d) })],
+    [/^mr([0-9]|1[0-2])$/, ([, d]) => ({ 'margin-right': rem(d) })],
   ],
 })
