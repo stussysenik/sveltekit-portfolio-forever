@@ -7,7 +7,9 @@
      *  - scroll-spy: highlights the entry whose section is currently in view
      *    (IntersectionObserver, same idea as Quartz's toc.inline.ts)
      *  - collapsible header
-     * Adapted to Svelte 5 runes + this site's design tokens.
+     * Styled entirely with UnoCSS / Tachyons-style utilities + theme tokens.
+     * Hidden below 1200px so it never overlaps content on tablet/mobile —
+     * the top nav covers navigation there.
      */
     import { onMount } from "svelte";
 
@@ -22,10 +24,7 @@
     let collapsed = $state(false);
 
     onMount(() => {
-        // Track which section is in view. We pick the entry closest to the top
-        // of the viewport that is currently intersecting.
         const visible = new Map<string, number>();
-
         const observer = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
@@ -36,7 +35,6 @@
                     }
                 }
                 if (visible.size > 0) {
-                    // closest-to-top wins
                     activeId = [...visible.entries()].sort(
                         (a, b) => Math.abs(a[1]) - Math.abs(b[1]),
                     )[0][0];
@@ -44,7 +42,6 @@
             },
             { rootMargin: "-20% 0px -70% 0px", threshold: 0 },
         );
-
         for (const s of sections) {
             const el = document.getElementById(s.id);
             if (el) observer.observe(el);
@@ -62,16 +59,19 @@
     }
 </script>
 
-<nav class="toc" class:collapsed aria-label="Table of contents">
+<nav
+    class="hidden xl:flex fixed right-lg top-1/2 -translate-y-1/2 z-30 flex-col gap-xs max-w-56 px-md py-sm border border-color rounded-md bg-surface/85 backdrop-blur-[8px] opacity-60 hover:opacity-100 transition-opacity duration-200"
+    aria-label="Table of contents"
+>
     <button
         type="button"
-        class="toc-header"
+        class="flex items-center justify-between gap-sm w-full bg-transparent border-none p-0 cursor-pointer text-subtle"
         aria-expanded={!collapsed}
         onclick={() => (collapsed = !collapsed)}
     >
-        <span class="toc-title">CONTENTS</span>
+        <span class="font-mono text-2xs tracking-wider">CONTENTS</span>
         <svg
-            class="toc-fold"
+            class={`shrink-0 transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`}
             xmlns="http://www.w3.org/2000/svg"
             width="14"
             height="14"
@@ -86,117 +86,21 @@
         </svg>
     </button>
 
-    <ul class="toc-list">
+    <ul
+        class={`flex flex-col gap-2xs m-0 p-0 list-none overflow-hidden transition-all duration-200 ${collapsed ? "max-h-0 opacity-0" : "max-h-[60vh] opacity-100"}`}
+    >
         {#each sections as s}
             <li>
                 <a
                     href={`#${s.id}`}
-                    class="toc-link"
-                    class:in-view={activeId === s.id}
+                    class={`block font-mono text-xs leading-normal no-underline pl-sm border-l-2 transition-all duration-150 ${
+                        activeId === s.id
+                            ? "text-accent border-accent translate-x-0.5"
+                            : "text-muted border-transparent hover:text-text"
+                    }`}
                     onclick={(e) => jump(e, s.id)}>{s.label}</a
                 >
             </li>
         {/each}
     </ul>
 </nav>
-
-<style>
-    .toc {
-        position: fixed;
-        top: 50%;
-        right: var(--space-lg);
-        transform: translateY(-50%);
-        z-index: 30;
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-xs);
-        max-width: 14rem;
-        padding: var(--space-sm) var(--space-md);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-        backdrop-filter: blur(8px);
-        opacity: 0.55;
-        transition:
-            opacity 0.2s ease,
-            transform 0.2s ease;
-    }
-    .toc:hover {
-        opacity: 1;
-    }
-
-    .toc-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-sm);
-        width: 100%;
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        color: var(--color-text-subtle);
-    }
-    .toc-title {
-        font-family: var(--font-mono);
-        font-size: var(--font-size-2xs);
-        letter-spacing: 0.08em;
-    }
-    .toc-fold {
-        transition: transform 0.2s ease;
-        flex-shrink: 0;
-    }
-    .toc.collapsed .toc-fold {
-        transform: rotate(-90deg);
-    }
-
-    .toc-list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2xs);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        overflow: hidden;
-        max-height: 60vh;
-        transition:
-            max-height 0.25s ease,
-            opacity 0.2s ease,
-            margin 0.2s ease;
-    }
-    .toc.collapsed .toc-list {
-        max-height: 0;
-        opacity: 0;
-        margin-top: calc(-1 * var(--space-xs));
-    }
-
-    .toc-link {
-        display: block;
-        font-family: var(--font-mono);
-        font-size: var(--font-size-xs);
-        line-height: 1.5;
-        color: var(--color-text-muted);
-        text-decoration: none;
-        padding-left: var(--space-sm);
-        border-left: 2px solid transparent;
-        transition:
-            color 0.15s ease,
-            border-color 0.15s ease,
-            transform 0.15s ease;
-    }
-    .toc-link:hover {
-        color: var(--color-text);
-    }
-    .toc-link.in-view {
-        color: var(--color-accent);
-        border-left-color: var(--color-accent);
-        transform: translateX(2px);
-    }
-
-    /* The TOC overlaps content on narrow viewports — hide it there. */
-    @media (max-width: 1200px) {
-        .toc {
-            display: none;
-        }
-    }
-</style>

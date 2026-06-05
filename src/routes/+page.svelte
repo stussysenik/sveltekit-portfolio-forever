@@ -46,15 +46,19 @@
 	</div>
 </div>
 
-<div class="flex flex-col">
+{#snippet sectionHead(href: string, title: string, count?: number)}
+	<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color" style="scroll-margin-top:var(--space-2xl)">
+		<span class="text-accent text-sm">&#9670;</span>
+		<a {href} class="font-mono text-base font-600 tracking-wide text-text no-underline hover:text-accent">{title}</a>
+		{#if count !== undefined}<span class="font-mono text-2xs text-subtle">[{count}]</span>{/if}
+		<a {href} class="ml-auto font-mono text-sm text-subtle no-underline hover:text-accent transition-transform hover:translate-x-1" aria-label={`open ${title}`}>→</a>
+	</div>
+{/snippet}
+
+<div class="flex flex-col xl:pr-64">
 	<!-- WORKS -->
-	<section id="works" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/works" class="section-title">WORKS</a>
-			<span class={label({ size: '2xs', color: 'subtle' })}>[{sortedWorks.length}]</span>
-			<a href="/works" class="section-more" aria-label="all works">→</a>
-		</div>
+	<section id="works" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/works', 'WORKS', sortedWorks.length)}
 		<ul class="flex flex-col gap-sm">
 			{#each sortedWorks as entry}
 				<li class="works-row" data-highlight={getHighlight(entry)}>
@@ -73,12 +77,8 @@
 	</section>
 
 	<!-- PROCESS -->
-	<section id="process" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/process" class="section-title">PROCESS</a>
-			<a href="/process" class="section-more" aria-label="full process">→</a>
-		</div>
+	<section id="process" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/process', 'PROCESS')}
 		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} mb-md`}>REMIX, RE-THINK RE:IMAGINE</p>
 		<ol class="flex flex-col gap-xs">
 			{#each processSteps as step}
@@ -91,26 +91,18 @@
 	</section>
 
 	<!-- PHOTOS -->
-	<section id="photos" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/photography" class="section-title">PHOTOS</a>
-			<a href="/photography" class="section-more" aria-label="all photos">→</a>
-		</div>
+	<section id="photos" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/photography', 'PHOTOS')}
 		<ul class="flex flex-wrap gap-sm">
 			{#each photoSeries as s}
-				<li class="chip">{s}</li>
+				<li class="font-mono text-xs text-muted border border-color rounded-sm px-sm py-2xs">{s}</li>
 			{/each}
 		</ul>
 	</section>
 
 	<!-- BOOKS -->
-	<section id="books" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/books" class="section-title">BOOKS</a>
-			<a href="/books" class="section-more" aria-label="all books">→</a>
-		</div>
+	<section id="books" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/books', 'BOOKS')}
 		<div class="flex items-baseline gap-sm flex-wrap">
 			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{bookPick.title}</span>
 			<span class={label({ size: 'xs', color: 'subtle' })}>{bookPick.author}</span>
@@ -119,12 +111,8 @@
 	</section>
 
 	<!-- LIKES -->
-	<section id="likes" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/likes" class="section-title">LIKES</a>
-			<a href="/likes" class="section-more" aria-label="all likes">→</a>
-		</div>
+	<section id="likes" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/likes', 'LIKES')}
 		<div class="flex items-baseline gap-sm flex-wrap">
 			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{likePick.title}</span>
 			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{likePick.meta}</span>
@@ -132,22 +120,14 @@
 	</section>
 
 	<!-- NOW -->
-	<section id="now" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/now" class="section-title">NOW</a>
-			<a href="/now" class="section-more" aria-label="now page">→</a>
-		</div>
+	<section id="now" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/now', 'NOW')}
 		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{nowTeaser}</p>
 	</section>
 
 	<!-- CV -->
-	<section id="cv" class="mb-section-gap">
-		<div class="section-head">
-			<span class="text-accent text-sm">&#9670;</span>
-			<a href="/cv" class="section-title">CV</a>
-			<a href="/cv" class="section-more" aria-label="full cv">→</a>
-		</div>
+	<section id="cv" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/cv', 'CV')}
 		<div class="flex flex-col gap-xs">
 			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{cvData.name}</span>
 			<span class={label({ size: 'xs', color: 'subtle' })}>{cvData.jobTitle}</span>
@@ -199,52 +179,6 @@
 			width: 100%;
 			max-width: 100%;
 		}
-	}
-
-	/* shared section header — title links to the full route, → reinforces it */
-	.section-head {
-		display: flex;
-		align-items: baseline;
-		gap: var(--space-sm);
-		margin-bottom: var(--space-lg);
-		padding-bottom: var(--space-sm);
-		border-bottom: 1px solid var(--color-border);
-		scroll-margin-top: var(--space-2xl);
-	}
-	.section-title {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-base);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		color: var(--color-text);
-		text-decoration: none;
-	}
-	.section-title:hover {
-		color: var(--color-accent);
-	}
-	.section-more {
-		margin-left: auto;
-		font-family: var(--font-mono);
-		font-size: var(--font-size-sm);
-		color: var(--color-text-subtle);
-		text-decoration: none;
-		transition: transform 0.15s ease, color 0.15s ease;
-	}
-	.section-more:hover {
-		color: var(--color-accent);
-		transform: translateX(3px);
-	}
-	section[id] {
-		scroll-margin-top: var(--space-2xl);
-	}
-
-	.chip {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: var(--space-2xs) var(--space-sm);
 	}
 
 	.works-row {
