@@ -54,6 +54,12 @@
 				isOpen ? close() : open();
 				return;
 			}
+			// "/" opens the palette (unless typing in a field) — matches the footer hint
+			if (e.key === '/' && !isOpen) {
+				const el = e.target as HTMLElement;
+				const typing = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.isContentEditable;
+				if (!typing) { e.preventDefault(); open(); return; }
+			}
 			if (e.key === 'Escape' && isOpen) { close(); return; }
 			if (isOpen) {
 				if (e.key === 'ArrowDown') { e.preventDefault(); selectedIndex = Math.min(selectedIndex + 1, items.length - 1); return; }
@@ -66,8 +72,14 @@
 				}
 			}
 		}
+		// Footer "/ for CMDs" chip (and any other UI) can open the palette via this event
+		function openHandler() { if (!isOpen) open(); }
 		window.addEventListener('keydown', handler);
-		return () => window.removeEventListener('keydown', handler);
+		window.addEventListener('open-command-palette', openHandler);
+		return () => {
+			window.removeEventListener('keydown', handler);
+			window.removeEventListener('open-command-palette', openHandler);
+		};
 	});
 
 	let items = $derived(

@@ -35,9 +35,16 @@
     let activeId = $state(flat[0]?.id ?? "");
     let collapsed = $state(false); // desktop rail collapse
     let open = $state(false); // mobile popover
+    let scrolled = $state(false); // reveal rail only after the hero scrolls away
     let navEl: HTMLElement;
 
     onMount(() => {
+        const onScroll = () => {
+            scrolled = window.scrollY > 280;
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+
         const visible = new Map<string, number>();
         const observer = new IntersectionObserver(
             (entries) => {
@@ -60,7 +67,10 @@
             const el = document.getElementById(s.id);
             if (el) observer.observe(el);
         }
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("scroll", onScroll);
+        };
     });
 
     // EXPERIMENTAL motion: stepped snap on the active indicator when it moves.
@@ -100,8 +110,8 @@
                     href={`#${s.id}`}
                     class={`block font-mono text-xs leading-normal no-underline pl-sm border-l-2 transition-all duration-150 ${
                         activeId === s.id
-                            ? "text-secondary border-border-strong"
-                            : "text-subtle border-transparent hover:text-muted"
+                            ? "text-accent border-accent"
+                            : "text-subtle border-transparent hover:text-secondary"
                     }`}
                     onclick={(e) => jump(e, s.id)}>{s.label}</a
                 >
@@ -113,8 +123,8 @@
                                     href={`#${c.id}`}
                                     class={`block font-mono text-2xs leading-normal no-underline pl-md border-l-2 transition-all duration-150 ${
                                         activeId === c.id
-                                            ? "text-muted border-border-strong"
-                                            : "text-subtle border-transparent hover:text-muted"
+                                            ? "text-accent border-accent"
+                                            : "text-subtle border-transparent hover:text-secondary"
                                     }`}
                                     onclick={(e) => jump(e, c.id)}>{c.label}</a
                                 >
@@ -130,7 +140,9 @@
 <!-- ≥1200px: fixed translucent right rail. -->
 <nav
     bind:this={navEl}
-    class="hidden xl:!flex fixed right-lg top-1/2 [transform:translateY(-50%)] z-30 flex-col gap-xs max-w-56 px-md py-sm border border-border-subtle rounded-md bg-surface/70 backdrop-blur-[8px] opacity-45 hover:opacity-100 transition-opacity duration-300"
+    class={`hidden xl:!flex fixed right-lg top-1/2 [transform:translateY(-50%)] z-30 flex-col gap-xs max-w-56 px-md py-sm border border-color rounded-sm bg-surface/92 backdrop-blur-[12px] shadow-sm transition-opacity duration-300 ${
+        scrolled ? "opacity-70 hover:opacity-100" : "opacity-0 pointer-events-none"
+    }`}
     aria-label="Table of contents"
 >
     <button
@@ -139,7 +151,7 @@
         aria-expanded={!collapsed}
         onclick={() => (collapsed = !collapsed)}
     >
-        <span class="font-mono text-2xs tracking-wider">CONTENTS</span>
+        <span class="font-mono text-2xs tracking-wider">TABLE OF CONTENTS</span>
         <svg
             class={`shrink-0 transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`}
             xmlns="http://www.w3.org/2000/svg"
@@ -167,16 +179,16 @@
 <div class="xl:!hidden fixed bottom-3xl right-lg z-30 flex flex-col items-end gap-sm">
     {#if open}
         <div
-            class="w-44 max-h-[55vh] overflow-y-auto px-md py-sm border border-border-subtle rounded-md bg-surface/90 backdrop-blur-[10px] shadow-sm"
+            class="w-48 max-h-[55vh] overflow-y-auto px-md py-sm border border-color rounded-sm bg-surface/92 backdrop-blur-[12px] shadow-sm"
         >
-            <span class="block font-mono text-2xs tracking-wider text-subtle mb-xs">CONTENTS</span>
+            <span class="block font-mono text-2xs tracking-wider text-subtle mb-xs">TABLE OF CONTENTS</span>
             {@render tocList()}
         </div>
     {/if}
 
     <button
         type="button"
-        class="flex items-center gap-xs px-sm py-xs rounded-full border border-border-subtle bg-surface/80 backdrop-blur-[8px] shadow-sm font-mono text-2xs tracking-wider text-subtle opacity-70 hover:opacity-100 transition-opacity duration-200"
+        class="flex items-center gap-xs px-sm py-xs rounded-full border border-color bg-surface/92 backdrop-blur-[12px] shadow-sm font-mono text-2xs tracking-wider text-subtle opacity-80 hover:opacity-100 transition-opacity duration-200"
         aria-expanded={open}
         aria-label="Table of contents"
         onclick={() => (open = !open)}
