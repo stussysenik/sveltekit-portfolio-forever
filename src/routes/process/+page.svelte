@@ -1,42 +1,111 @@
 <script lang="ts">
-    import { heading, text } from "$lib/styles/typography";
-    import { processSteps, profile } from "$lib/data/content";
+    import { profile } from "$lib/data/content";
+
+    // Geometry ported from the original portfolio-forever process cycle
+    // (clj/portfolio/sections/process.cljs → ProcessSection.svelte).
+    const phases = ["IMAGINE", "RE-THINK", "SHIP"];
+
+    const rectWidth = 180;
+    const rectHeight = 60;
+    const rectX = 80;
+    const phaseSpacing = 100;
+    const firstY = 20;
+    const centerX = rectX + rectWidth / 2;
+    const cycleMargin = 60;
+    const cycleX = 40;
+
+    const lastPhaseY = firstY + (phases.length - 1) * phaseSpacing;
+    const viewBoxHeight = lastPhaseY + rectHeight + cycleMargin;
+    const firstMidY = firstY + rectHeight / 2;
+    const cycleBottom = lastPhaseY + rectHeight + (cycleMargin - 20);
+
+    const ariaLabel = `Process: ${phases.join(", ")}`;
 </script>
 
 <svelte:head>
     <title>Process | {profile.name}</title>
-    <meta name="description" content="How I work" />
+    <meta name="description" content="Imagine, re-think, ship." />
 </svelte:head>
 
-<div class="flex flex-col gap-xl max-w-prose">
-    <p>REMIX, RE-THINK RE:IMAGINE</p>
-    <!-- <header class="flex flex-col gap-sm">
-		<h1 class={heading({ level: 'page' })}>Process</h1>
-		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>How things get made</p>
-	</header>
+<div class="process-cycle">
+    <svg class="process-svg" viewBox="0 0 300 {viewBoxHeight}" aria-label={ariaLabel}>
+        <defs>
+            <marker
+                id="arrowhead"
+                markerWidth="10"
+                markerHeight="7"
+                refX="9"
+                refY="3.5"
+                orient="auto"
+            >
+                <polygon points="0 0, 10 3.5, 0 7" fill="currentColor" />
+            </marker>
+        </defs>
 
-	<div class="flex flex-col gap-lg">
-		{#each processSteps as step, i}
-			<div class="flex gap-md items-start">
-				<span class={`font-bold min-w-[2ch] ${text({ size: 'lg', family: 'mono', weight: 'bold', color: 'accent' })}`}>{step.number}</span>
-				<div class="flex flex-col gap-xs">
-					<h2 class={text({ size: 'sm', weight: 'medium' })}>{step.title}</h2>
-					{#if step.ascii}
-						<pre class={text({ size: '2xs', family: 'mono', color: 'muted', leading: 'tight' })}>{step.ascii.trim()}</pre>
-					{/if}
-				</div>
-			</div>
-		{/each}
-	</div>
+        <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            {#each phases as label, i}
+                {@const y = firstY + i * phaseSpacing}
+                <rect x={rectX} {y} width={rectWidth} height={rectHeight} />
+                <text
+                    x={centerX}
+                    y={y + rectHeight / 2 + 8}
+                    fill="currentColor"
+                    stroke="none"
+                    text-anchor="middle"
+                    font-family="monospace"
+                    font-weight="bold"
+                    font-size="24"
+                >{label}</text>
 
-	<details class="border border-color rounded-md p-md">
-		<summary class={`${text({ size: 'xs', family: 'mono', color: 'accent' })} cursor-pointer select-none`}>[ expand: principles ]</summary>
-		<ul class="flex flex-col gap-xs mt-md">
-			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Start with constraints</li>
-			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Prototype in code</li>
-			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Details compound</li>
-			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Document everything</li>
-			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Ship, then iterate</li>
-		</ul>
-	</details> -->
+                {#if i < phases.length - 1}
+                    <line
+                        x1={centerX}
+                        y1={y + rectHeight}
+                        x2={centerX}
+                        y2={y + phaseSpacing}
+                        marker-end="url(#arrowhead)"
+                    />
+                {/if}
+            {/each}
+
+            <!-- Feedback loop: bottom of SHIP → down → left → up → into left of IMAGINE -->
+            <line x1={centerX} y1={lastPhaseY + rectHeight} x2={centerX} y2={cycleBottom} />
+            <path
+                d="M {centerX} {cycleBottom} L {cycleX} {cycleBottom} L {cycleX} {firstMidY} L {rectX - 10} {firstMidY}"
+                marker-end="url(#arrowhead)"
+            />
+        </g>
+    </svg>
 </div>
+
+<style>
+    .process-cycle {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        padding: var(--space-2xl, 4rem) var(--space-md, 1rem);
+    }
+
+    .process-svg {
+        width: 100%;
+        max-width: 400px;
+        height: auto;
+        color: var(--color-text, currentColor);
+    }
+
+    /* Presentation attributes (font-size="24") lose to any matching CSS rule,
+       and a global `text { … }` rule blows the labels up. Pin them in user
+       units so they scale with the viewBox on every screen size. */
+    .process-svg text {
+        font-size: 24px;
+        font-family: var(--font-mono, monospace);
+        font-weight: 700;
+    }
+</style>
