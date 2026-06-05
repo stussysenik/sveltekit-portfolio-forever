@@ -6,12 +6,18 @@
 	import { heading, text, label } from '$lib/styles/typography';
 
 	// Sections rendered inline on this single-page home + tracked by the TOC.
+	// photos + books are nested under likes (the intended IA).
 	const sections = [
 		{ id: 'works', label: 'works' },
 		{ id: 'process', label: 'process' },
-		{ id: 'photos', label: 'photos' },
-		{ id: 'books', label: 'books' },
-		{ id: 'likes', label: 'likes' },
+		{
+			id: 'likes',
+			label: 'likes',
+			children: [
+				{ id: 'photos', label: 'photos' },
+				{ id: 'books', label: 'books' }
+			]
+		},
 		{ id: 'now', label: 'now' },
 		{ id: 'cv', label: 'cv' }
 	];
@@ -55,7 +61,7 @@
 	</div>
 {/snippet}
 
-<div class="flex flex-col xl:pr-64">
+<div class="flex flex-col">
 	<!-- WORKS -->
 	<section id="works" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/works', 'WORKS', sortedWorks.length)}
@@ -90,32 +96,35 @@
 		</ol>
 	</section>
 
-	<!-- PHOTOS -->
-	<section id="photos" class="mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/photography', 'PHOTOS')}
-		<ul class="flex flex-wrap gap-sm">
-			{#each photoSeries as s}
-				<li class="font-mono text-xs text-muted border border-color rounded-sm px-sm py-2xs">{s}</li>
-			{/each}
-		</ul>
-	</section>
-
-	<!-- BOOKS -->
-	<section id="books" class="mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/books', 'BOOKS')}
-		<div class="flex items-baseline gap-sm flex-wrap">
-			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{bookPick.title}</span>
-			<span class={label({ size: 'xs', color: 'subtle' })}>{bookPick.author}</span>
-			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{bookPick.note}</span>
-		</div>
-	</section>
-
-	<!-- LIKES -->
+	<!-- LIKES (parent) — photos + books nest underneath -->
 	<section id="likes" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/likes', 'LIKES')}
 		<div class="flex items-baseline gap-sm flex-wrap">
 			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{likePick.title}</span>
 			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{likePick.meta}</span>
+		</div>
+
+		<!-- photos + books nested under likes -->
+		<div class="flex flex-col gap-xl mt-xl pl-md border-l border-border">
+			<!-- PHOTOS -->
+			<div id="photos" class="scroll-mt-xl">
+				{@render sectionHead('/photography', 'PHOTOS')}
+				<ul class="flex flex-wrap gap-sm">
+					{#each photoSeries as s}
+						<li class="font-mono text-xs text-muted border border-border rounded-sm px-sm py-2xs">{s}</li>
+					{/each}
+				</ul>
+			</div>
+
+			<!-- BOOKS -->
+			<div id="books" class="scroll-mt-xl">
+				{@render sectionHead('/books', 'BOOKS')}
+				<div class="flex items-baseline gap-sm flex-wrap">
+					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{bookPick.title}</span>
+					<span class={label({ size: 'xs', color: 'subtle' })}>{bookPick.author}</span>
+					<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{bookPick.note}</span>
+				</div>
+			</div>
 		</div>
 	</section>
 

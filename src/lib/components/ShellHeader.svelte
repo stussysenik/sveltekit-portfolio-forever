@@ -1,26 +1,52 @@
 <script lang="ts">
 	import { siteConfig, socialLinks } from '$lib/data/content';
+	import { layoutConfig } from '$lib/data/layout-config';
 
 	let { currentPath = '' } = $props();
 
-	const nav = [
+	interface NavItem {
+		href: string;
+		label: string;
+		children?: { href: string; label: string }[];
+	}
+
+	// photos + books are grouped under likes (intended IA). /gifts is hidden
+	// from the nav by default (layoutConfig.showGifts) — route still resolves.
+	const nav: NavItem[] = [
 		{ href: '/process', label: 'process' },
 		{ href: '/works', label: 'works' },
 		{ href: '/talks', label: 'talks' },
 		{ href: '/blog', label: 'blog' },
-		{ href: '/photography', label: 'photos' },
-		{ href: '/books', label: 'books' },
-		{ href: '/likes', label: 'likes' },
+		{
+			href: '/likes',
+			label: 'likes',
+			children: [
+				{ href: '/photography', label: 'photos' },
+				{ href: '/books', label: 'books' }
+			]
+		},
 		{ href: '/now', label: 'now' },
 		{ href: '/cv', label: 'cv' },
-		{ href: '/gifts', label: 'gifts' },
-		{ href: '/terminal', label: 'terminal' },
+		...(layoutConfig.showGifts ? [{ href: '/gifts', label: 'gifts' }] : []),
+		{ href: '/terminal', label: 'terminal' }
 	];
 
 	let socialExpanded = $state(false);
+	let likesExpanded = $state(false);
+	// Viewport coords for the likes dropdown — rendered fixed so it escapes the
+	// nav strip's overflow clipping.
+	let dropPos = $state({ top: 0, left: 0 });
 
 	function toggleSocial() {
 		socialExpanded = !socialExpanded;
+	}
+
+	function toggleLikes(e: MouseEvent) {
+		likesExpanded = !likesExpanded;
+		if (likesExpanded) {
+			const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+			dropPos = { top: r.bottom + 6, left: r.left };
+		}
 	}
 
 	function isActive(href: string): boolean {
@@ -38,11 +64,50 @@
 		<div class="shell-nav-wrap">
 			<nav class="shell-nav" aria-label="Main">
 				{#each nav as item}
-					<a href={item.href} class="shell-nav-link" class:active={isActive(item.href)}>
-						{item.label}
-					</a>
+					{#if item.children}
+						<span class="shell-nav-group">
+							<a href={item.href} class="shell-nav-link" class:active={isActive(item.href)}>
+								{item.label}
+							</a>
+							<button
+								type="button"
+								class="shell-nav-caret"
+								class:open={likesExpanded}
+								aria-expanded={likesExpanded}
+								aria-label={`${item.label} subpages`}
+								onclick={toggleLikes}
+							>
+								▾
+							</button>
+						</span>
+					{:else}
+						<a href={item.href} class="shell-nav-link" class:active={isActive(item.href)}>
+							{item.label}
+						</a>
+					{/if}
 				{/each}
 			</nav>
+
+			{#each nav as item}
+				{#if item.children && likesExpanded}
+					<nav
+						class="shell-likes-drop"
+						style="top:{dropPos.top}px; left:{dropPos.left}px"
+						aria-label={item.label}
+					>
+						{#each item.children as child}
+							<a
+								href={child.href}
+								class="shell-social-link"
+								class:active={isActive(child.href)}
+								onclick={() => (likesExpanded = false)}
+							>
+								{child.label}
+							</a>
+						{/each}
+					</nav>
+				{/if}
+			{/each}
 
 			<button onclick={toggleSocial} aria-expanded={socialExpanded} aria-label="Social links" class="shell-social-toggle">
 				{socialExpanded ? '×' : '@'}
@@ -112,6 +177,29 @@
 	.shell-nav-link:hover::after, .shell-nav-link.active::after {
 		transform: scaleX(1); transform-origin: left;
 	}
+
+	.shell-nav-group {
+		display: inline-flex; align-items: center; gap: 1px; flex-shrink: 0;
+	}
+	.shell-nav-caret {
+		display: flex; align-items: center; justify-content: center;
+		background: transparent; border: none; cursor: pointer;
+		font-family: var(--font-mono); font-size: var(--font-size-2xs);
+		line-height: 1; color: var(--color-text-subtle);
+		padding: var(--space-2xs); flex-shrink: 0;
+		transition: transform 120ms linear, color 80ms linear;
+	}
+	.shell-nav-caret:hover { color: var(--color-text); }
+	.shell-nav-caret.open { transform: rotate(180deg); color: var(--color-highlight); }
+
+	.shell-likes-drop {
+		display: flex; flex-direction: column; position: fixed;
+		padding: var(--space-xs); z-index: 1100;
+		border-radius: var(--radius-sm);
+		background: var(--color-bg); border: 1px solid var(--border-color);
+		box-shadow: var(--shadow-md); gap: 1px; min-width: 120px;
+	}
+	.shell-likes-drop .active { color: var(--color-highlight); }
 
 	.shell-social-toggle {
 		display: flex; align-items: center; justify-content: center;

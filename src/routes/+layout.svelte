@@ -11,6 +11,7 @@
 	import ShellFooter from '$lib/components/ShellFooter.svelte';
 	import { highlightMachine } from '$lib/machines/highlight';
 	import { overlapDetector } from '$lib/utils/overlap-detector';
+	import { flickerLink } from '$lib/utils/motion';
 
 	let { children } = $props();
 
@@ -20,6 +21,20 @@
 	onMount(() => {
 		mounted = true;
 		useMachine(highlightMachine);
+
+		// EXPERIMENTAL motion: stepped flicker on external links (capture phase,
+		// non-blocking — navigation proceeds normally). See $lib/utils/motion.ts.
+		const onClick = (e: MouseEvent) => {
+			const anchor = (e.target as HTMLElement)?.closest?.('a');
+			if (!anchor) return;
+			const href = anchor.getAttribute('href') ?? '';
+			const external =
+				anchor.target === '_blank' ||
+				(/^https?:\/\//.test(href) && !href.startsWith(location.origin));
+			if (external) flickerLink(anchor);
+		};
+		document.addEventListener('click', onClick, true);
+		return () => document.removeEventListener('click', onClick, true);
 	});
 
 	$effect(() => {

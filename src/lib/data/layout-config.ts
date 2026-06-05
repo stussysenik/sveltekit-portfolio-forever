@@ -23,6 +23,22 @@ export const layoutConfig = {
          * WIP banner message
          */
         wipBannerMessage: 'WIP — WEBSITE IS UNDER MAINTENANCE',
+
+        /**
+         * Show the /gifts link in the main nav.
+         * Hidden by default — the route still resolves by direct URL.
+         */
+        showGifts: false,
+
+        /**
+         * EXPERIMENTAL — temporary, remove after experiment.
+         * Default for the stepped GSAP motion layer. Can be overridden at
+         * runtime with ?fx=1 / ?fx=0 (persisted to localStorage).
+         * prefers-reduced-motion always forces motion off regardless of this.
+         * All motion behaviour lives in src/lib/utils/motion.ts so the whole
+         * feature can be deleted in one pass once the experiment concludes.
+         */
+        motionFx: true,
 };
 
 /**

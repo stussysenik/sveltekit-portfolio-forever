@@ -9,6 +9,7 @@
 </svelte:head>
 
 <div class="flex flex-col gap-xl max-w-prose">
+    <p>REMIX, RE-THINK RE:IMAGINE</p>
     <!-- <header class="flex flex-col gap-sm">
 		<h1 class={heading({ level: 'page' })}>Process</h1>
 		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>How things get made</p>
