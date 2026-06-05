@@ -66,6 +66,11 @@
             url: "https://creative-block.vercel.app",
             category: "art",
         },
+        {
+            title: "@WAVELENGTH RADIO",
+            url: "https://wavelength-radio.vercel.app",
+            category: "music DJ",
+        },
     ];
 
     let loaded: Record<number, boolean> = $state({});
@@ -83,9 +88,9 @@
     <div class="flex items-baseline gap-sm mb-xl pb-sm border-b border-color">
         <span class="text-accent text-sm">◆</span>
         <h1 class={heading({ level: "section" })}>WORKS</h1>
-        <span class={`${label({ size: "2xs", color: "subtle" })} ml-auto`}
+        <!-- <span class={`${label({ size: "2xs", color: "subtle" })} ml-auto`}
             >live embeds · {projects.length} projects</span
-        >
+        > -->
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
         {#each projects as project, i}

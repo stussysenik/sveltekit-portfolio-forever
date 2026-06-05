@@ -25,6 +25,7 @@ export interface Entry {
     | "tool"
     | "AR/XR"
     | "science"
+    | "music"
     | "music DJ"
     | "personal software";
   tools?: string[];
@@ -318,17 +319,17 @@ export const socialLinks = [
 // Works (existing, enhanced)
 export const works: Entry[] = [
   {
-    year: 2026,
-    month: 1,
-    title: "mymind.com clone",
+    year: 2025,
+    month: 12,
+    title: "typewriter that doesn't delete, or can't go back",
     links: [
       {
-        label: "personal software",
-        url: "https://curate-your-own-network.stussysenik.com",
+        label: "try here",
+        url: "https://clean-writer.vercel.app",
       },
     ],
-    featured: "orange",
-    category: "personal software",
+    featured: "gold",
+    category: "tool",
   },
   {
     year: 2026,
@@ -345,6 +346,32 @@ export const works: Entry[] = [
     tools: ["JavaScript", "WebGL", "ARKit"],
   },
   {
+    year: 2025,
+    month: 12,
+    title: "AR b-boy filter",
+    links: [
+      {
+        label: "link",
+        url: "https://bboy-filter.vercel.app",
+      },
+    ],
+    featured: "pink",
+    category: "AR/XR",
+  },
+  {
+    year: 2026,
+    month: 1,
+    title: "FYOA: Find your own answer",
+    links: [
+      {
+        label: "link",
+        url: "https://perplexica.stussysenik.com",
+      },
+    ],
+    featured: "cloud",
+    category: "music",
+  },
+  {
     year: 2026,
     month: 1,
     title: "spinning wheel AR face filter lottery",
@@ -355,8 +382,34 @@ export const works: Entry[] = [
       },
     ],
     featured: "ocean",
-    category: "tool",
+    category: "AR/XR",
     tools: ["JavaScript", "WebGL", "ARKit"],
+  },
+  {
+    year: 2026,
+    month: 1,
+    title: "mymind.com clone",
+    links: [
+      {
+        label: "personal software",
+        url: "https://curate-your-own-network.stussysenik.com",
+      },
+    ],
+    featured: "orange",
+    category: "personal software",
+  },
+  {
+    year: 2025,
+    month: 2,
+    title: "DVD corner video animation",
+    links: [
+      {
+        label: "link",
+        url: "https://dvd-video-animation.vercel.app",
+      },
+    ],
+    category: "art",
+    tools: ["Three.js", "WebGL"],
   },
   {
     year: 2025,
@@ -384,45 +437,6 @@ export const works: Entry[] = [
     ],
     category: "tool",
   },
-  {
-    year: 2025,
-    month: 12,
-    title: "typewriter that doesn't delete, or can't go back",
-    links: [
-      {
-        label: "try here",
-        url: "https://clean-writer.vercel.app",
-      },
-    ],
-    featured: "gold",
-    category: "tool",
-  },
-  {
-    year: 2025,
-    month: 12,
-    title: "ARE YOU HAVING A CREATIVE BLOCK?",
-    links: [
-      {
-        label: "link",
-        url: "https://creative-block.vercel.app",
-      },
-    ],
-    featured: "ocean",
-    category: "art",
-  },
-  {
-    year: 2025,
-    month: 12,
-    title: "AR b-boy filter",
-    links: [
-      {
-        label: "link",
-        url: "https://bboy-filter.vercel.app",
-      },
-    ],
-    featured: "pink",
-    category: "AR/XR",
-  },
   // {
   //         year: 2025,
   //         month: 12,
@@ -440,16 +454,16 @@ export const works: Entry[] = [
   },
   {
     year: 2025,
-    month: 2,
-    title: "DVD corner video animation",
+    month: 12,
+    title: "ARE YOU HAVING A CREATIVE BLOCK?",
     links: [
       {
         label: "link",
-        url: "https://dvd-video-animation.vercel.app",
+        url: "https://creative-block.vercel.app",
       },
     ],
+    featured: "ocean",
     category: "art",
-    tools: ["Three.js", "WebGL"],
   },
   {
     year: 2024,
@@ -475,13 +489,13 @@ export const works: Entry[] = [
 
 // Talks
 export const talks: Entry[] = [
-  {
-    year: 2026,
-    month: 6,
-    title: "Create with Code — Keynote",
-    links: [{ label: "info", url: "#" }],
-    featured: "green",
-  },
+  // {
+  //   year: 2026,
+  //   month: 6,
+  //   title: "Create with Code — Keynote",
+  //   links: [{ label: "info", url: "#" }],
+  //   featured: "green",
+  // },
   // {
   //         year: 2025,
   //         month: 12,
@@ -572,12 +586,12 @@ export const talks: Entry[] = [
 
 // Interviews
 export const interviews: Entry[] = [
-  {
-    year: 2025,
-    month: 12,
-    title: "good things are coming (soon)",
-    links: [{ label: "link", url: "#" }],
-  },
+  // {
+  //   year: 2025,
+  //   month: 12,
+  //   title: "good things are coming (soon)",
+  //   links: [{ label: "link", url: "#" }],
+  // },
   // {
   //   year: 2015,
   //   month: 3,
