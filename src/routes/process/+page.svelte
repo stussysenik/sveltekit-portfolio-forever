@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { heading, text } from '$lib/styles/typography';
-	import { processSteps, profile } from '$lib/data/content';
+    import { heading, text } from "$lib/styles/typography";
+    import { processSteps, profile } from "$lib/data/content";
 </script>
 
 <svelte:head>
-	<title>Process | {profile.name}</title>
-	<meta name="description" content="How I work" />
+    <title>Process | {profile.name}</title>
+    <meta name="description" content="How I work" />
 </svelte:head>
 
 <div class="flex flex-col gap-xl max-w-prose">
-	<header class="flex flex-col gap-sm">
+    <!-- <header class="flex flex-col gap-sm">
 		<h1 class={heading({ level: 'page' })}>Process</h1>
 		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>How things get made</p>
 	</header>
@@ -37,5 +37,5 @@
 			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Document everything</li>
 			<li class={text({ size: 'sm', family: 'mono', color: 'muted' })}>→ Ship, then iterate</li>
 		</ul>
-	</details>
+	</details> -->
 </div>

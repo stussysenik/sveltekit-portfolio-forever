@@ -4,10 +4,10 @@
 
 	const films = [
 		{
-			title: 'Stalker',
+			title: 'Eternal Sunshine of the Spotless Mind',
 			director: 'Andrei Tarkovsky',
 			year: 1979,
-			poster: 'https://image.tmdb.org/t/p/w500/lNgp5D4jMxCbGg0RkH1qZmQKSH6.jpg',
+			poster: 'https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FEternal_Sunshine_of_the_Spotless_Mind&ved=0CBYQjRxqFwoTCPCJg5uB6pQDFQAAAAAdAAAAABAG&opi=89978449',
 			color: '#3a5a2c',
 			url: 'https://letterboxd.com/film/stalker/',
 		},

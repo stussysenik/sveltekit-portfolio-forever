@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { PortableText } from '@portabletext/svelte';
+	import type { PortableTextComponents } from '@portabletext/svelte';
 	import type { PageData } from './$types';
 	import { heading, label } from '$lib/styles/typography';
+	import { urlFor } from '$lib/sanity/image';
+	import PortableTextImage from '$lib/components/PortableTextImage.svelte';
+
+	const components: PortableTextComponents = {
+		types: {
+			image: PortableTextImage,
+		},
+	};
 
 	let { data }: { data: PageData } = $props();
 
@@ -59,8 +68,17 @@
 			{/if}
 		</header>
 
+		{#if data.post.image?.asset}
+			<img
+				class="post-featured-image"
+				src={urlFor(data.post.image).url()}
+				alt={data.post.title}
+				loading="lazy"
+			/>
+		{/if}
+
 		<div class="prose prose-sm max-w-none post-body">
-			<PortableText value={data.post.body} />
+			<PortableText value={data.post.body} {components} />
 		</div>
 
 		<footer class="post-footer">
@@ -77,6 +95,14 @@
 	.post-container {
 		max-width: 48rem;
 		margin: 0 auto;
+	}
+
+	.post-featured-image {
+		width: 100%;
+		height: auto;
+		border-radius: 6px;
+		border: 1px solid var(--border-color-subtle);
+		margin-bottom: var(--space-xl);
 	}
 
 	.post-header {

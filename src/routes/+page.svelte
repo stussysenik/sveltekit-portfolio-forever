@@ -15,7 +15,7 @@
 			<h1 class={heading({ level: 'hero' })}>{profile.name}</h1>
 			<p class={text({ size: 'lg', weight: 'normal', family: 'mono', leading: 'snug', color: 'secondary' })}>{profile.taglines[0]?.text}</p>
 		</div>
-		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{profile.shortBio}</p>
+		<!-- <p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{profile.shortBio}</p> -->
 		<div class="flex items-center gap-md pt-xs">
 			<span class={label({ size: 'sm', color: 'subtle' })}>{profile.location}</span>
 		</div>
