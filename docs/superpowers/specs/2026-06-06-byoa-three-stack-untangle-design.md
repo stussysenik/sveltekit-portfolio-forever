@@ -85,13 +85,27 @@ flowchart LR
   overlap so it keeps **both** main's PWA `sw.js`/manifest exclusion **and** the
   guest detection + dynamic CSP. Merge to `main`.
 - **Demo access model:** `/guest` sets the `mm_guest` cookie → user lands in a
-  **read-only demo interior** seeded with sample cards. All mutating API routes
-  still require a real Supabase user (return 401), so the demo cannot alter real
-  data. 24h preview session.
+  **read-only demo interior**. All mutating API routes still require a real
+  Supabase user (return 401), so the demo cannot alter real data. 24h preview
+  session.
+- **Demo content curation (impression-critical):** the guest interior must show
+  a hand-picked subset of the **richest** cards — never sparse/empty/broken
+  ones — to make a strong first impression. A card qualifies for the demo only
+  if it meets the **full media-richness bar**:
+  - has working downloaded media (no broken thumbnails); prefer multi-image
+    **carousels** (e.g. Instagram sidecars) over single images;
+  - spans a **variety of platforms** (Instagram, Twitter/X, Letterboxd, Reddit,
+    Perplexity, etc.) for visual diversity;
+  - has complete **AI enrichment** — 7-category tags + a summary + title;
+  - renders cleanly in the grid (correct aspect, no layout shift).
+  Selection: curate a fixed allowlist of the top ~12–24 cards meeting the bar
+  (either a seeded demo workspace or a `guest`-scoped read of an allowlisted card
+  set), pinned so the demo is deterministic and always looks full.
 - **Acceptance:** `GET /guest` → 200, sets cookie, no `/login` redirect; response
   carries `Content-Security-Policy: frame-ancestors https://stussysenik.com 'self'`
   and **no** `X-Frame-Options`. A logged-out visit to a normal route still
-  redirects to `/login` (security preserved).
+  redirects to `/login` (security preserved). The `/guest` grid renders the
+  curated rich-card set in full (no empty state, no broken media).
 
 ### Repo 2 — `byoa-laravel` (active line; preserve only)
 
@@ -159,5 +173,7 @@ flowchart LR
 2. `byoa-nextjs` `main` contains the April-1 features **and** working guest mode.
 3. `curate-your-own-network.stussysenik.com/guest` is reachable (200), framable by
    the portfolio, and does not redirect to `/login`; normal routes still gate.
+   The demo shows the curated, media-rich card set (carousels, varied platforms,
+   full enrichment) — no empty/broken cards.
 4. The portfolio `/works` BYOA tile shows the live `/guest` demo in an iframe.
 5. `byoa-redwood` is the recovered RedwoodJS state at `7e7f0c6`.
