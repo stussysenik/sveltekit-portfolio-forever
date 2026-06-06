@@ -40,9 +40,12 @@
         },
         {
             title: "BYOA: Build your own algorithm",
-            url: "https://curate-your-own-network.stussysenik.com",
+            // /guest drops visitors into a read-only, media-rich demo and sends
+            // CSP frame-ancestors allowing this portfolio to embed it live
+            // (no login wall, no X-Frame-Options block) — so it uses the iframe
+            // branch below instead of a static screenshot.
+            url: "https://curate-your-own-network.stussysenik.com/guest",
             category: "personal software",
-            preview: "/previews/curate-your-own-network.png",
         },
         {
             title: "DVD corner classic",
