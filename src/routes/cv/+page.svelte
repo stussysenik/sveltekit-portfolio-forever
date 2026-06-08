@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { heading, text, label } from '$lib/styles/typography';
 	import { cvData } from '$lib/data/cv';
+	import RequestCv from '$lib/components/RequestCv.svelte';
 
 	function formatDateRange(start: string, end?: string): string {
 		const startDate = new Date(start);
@@ -44,4 +45,6 @@
 			{/each}
 		</div>
 	</section>
+
+	<RequestCv />
 </div>
