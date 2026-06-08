@@ -1,26 +1,9 @@
 <script lang="ts">
-	import { sortedWorks, processSteps, profile, formatDate, getHighlight } from '$lib/data/content';
+	import { sortedWorks, profile, formatDate, getHighlight } from '$lib/data/content';
 	import { cvData } from '$lib/data/cv';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
-	import TableOfContents from '$lib/components/TableOfContents.svelte';
+	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
 	import { heading, text, label } from '$lib/styles/typography';
-
-	// Sections rendered inline on this single-page home + tracked by the TOC.
-	// photos + books are nested under likes (the intended IA).
-	const sections = [
-		{ id: 'works', label: 'works' },
-		{ id: 'process', label: 'process' },
-		{
-			id: 'likes',
-			label: 'likes',
-			children: [
-				{ id: 'photos', label: 'photos' },
-				{ id: 'books', label: 'books' }
-			]
-		},
-		{ id: 'now', label: 'now' },
-		{ id: 'cv', label: 'cv' }
-	];
 
 	// Compact previews for sections whose full data lives in their own routes.
 	const photoSeries = ['STREET PHOTOGRAPHY', 'Magazine Studies'];
@@ -33,8 +16,6 @@
 	<title>Stüssy Senik</title>
 	<meta name="description" content={profile.shortBio} />
 </svelte:head>
-
-<TableOfContents {sections} />
 
 <div class="hero-row">
 	<div class="hero-text">
@@ -86,14 +67,7 @@
 	<section id="process" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
 		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} mb-md`}>REMIX, RE-THINK RE:IMAGINE</p>
-		<ol class="flex flex-col gap-xs">
-			{#each processSteps as step}
-				<li class="flex items-baseline gap-sm">
-					<span class={`${label({ size: 'xs', color: 'accent' })} min-w-[2.5ch]`}>{step.number}</span>
-					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{step.title}</span>
-				</li>
-			{/each}
-		</ol>
+		<ProcessCycle compact />
 	</section>
 
 	<!-- LIKES (parent) — photos + books nest underneath -->
@@ -220,4 +194,18 @@
 	li[data-highlight="9"] { background: var(--color-red); color: #fff; }
 	li[data-highlight="1"] { background: hsl(50, 100%, 88%); }
 	li[data-highlight="2"] { background: hsl(140, 60%, 88%); }
+
+	/* Theme-independent text ink on highlight chips. Selector specificity
+	   (0,3,1) beats the `.text-text`/`.text-accent` !important utilities (0,1,0)
+	   so the row text stays legible in BOTH light and full-black dark themes. */
+	li[data-highlight]:not([data-highlight="0"]) .works-date,
+	li[data-highlight]:not([data-highlight="0"]) .works-title,
+	li[data-highlight]:not([data-highlight="0"]) .works-link {
+		color: var(--color-highlight-ink) !important;
+	}
+	li[data-highlight="9"] .works-date,
+	li[data-highlight="9"] .works-title,
+	li[data-highlight="9"] .works-link {
+		color: var(--color-highlight-ink-inverse) !important;
+	}
 </style>

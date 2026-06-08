@@ -3,79 +3,53 @@
 	import { useMachine } from '@xstate/svelte';
 	import { themeMachine, type Theme } from '$lib/machines';
 
-	let isOpen = $state(false);
-	let snapshot = $state<any>(null);
 	let send = $state<any>(null);
-	let mounted = $state(false);
+	// Local mirror of the applied theme — xstate's snapshot reference is captured
+	// once in onMount and doesn't stay reactive, so we drive the icon from $state.
+	let isDark = $state(false);
 
 	onMount(() => {
-		mounted = true;
 		const m = useMachine(themeMachine);
-		snapshot = m.snapshot;
 		send = m.send;
+		isDark = document.documentElement.getAttribute('data-theme') === 'terminal';
 	});
 
-	function setTheme(t: Theme) {
-		if (mounted && send) send({ type: 'SET_THEME', theme: t });
-		else { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
-		isOpen = false;
+	function toggle() {
+		isDark = !isDark;
+		const next: Theme = isDark ? 'terminal' : 'minimal';
+		if (send) send({ type: 'SET_THEME', theme: next });
+		else {
+			document.documentElement.setAttribute('data-theme', next);
+			localStorage.setItem('theme', next);
+		}
 	}
 </script>
 
-<div class="relative inline-flex">
-	<button
-		onclick={() => isOpen = !isOpen}
-		class="switcher-btn"
-		aria-label="Switch theme"
-	>
-		{mounted ? (snapshot?.context?.theme === 'terminal' ? '🌙' : '☀️') : '☀️'}
-	</button>
-	{#if isOpen}
-		<div class="fixed inset-0 z-10" role="presentation" onclick={() => isOpen = false}></div>
-		<div class="switcher-drop">
-			<button
-				onclick={() => setTheme('minimal')}
-				class="switcher-item"
-				class:active={mounted && snapshot?.context?.theme === 'minimal'}
-			>
-				<span>☀️</span>
-				<span>Light</span>
-			</button>
-			<button
-				onclick={() => setTheme('terminal')}
-				class="switcher-item"
-				class:active={mounted && snapshot?.context?.theme === 'terminal'}
-			>
-				<span>🌙</span>
-				<span>Dark</span>
-			</button>
-		</div>
-	{/if}
-</div>
+<button
+	onclick={toggle}
+	class="theme-toggle"
+	class:dark={isDark}
+	aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+	title={isDark ? 'Light' : 'Dark'}
+>
+	<!-- Hollow ring in light, filled in dark — matches the original command bar -->
+	<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+		<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" />
+		{#if isDark}
+			<circle cx="8" cy="8" r="3.4" fill="currentColor" />
+		{/if}
+	</svg>
+</button>
 
 <style>
-	.switcher-btn {
+	.theme-toggle {
+		display: inline-flex; align-items: center; justify-content: center;
 		background: transparent; border: none; cursor: pointer;
-		font-size: var(--font-size-2xs); padding: 0 2px;
-		line-height: 1; filter: grayscale(0.3);
-		transition: filter 100ms linear;
+		padding: 2px; line-height: 0;
+		color: var(--color-text-subtle);
+		transition: color 120ms linear;
 	}
-	.switcher-btn:hover { filter: grayscale(0); }
-	.switcher-drop {
-		position: absolute; bottom: calc(100% + 4px); right: 0;
-		background: var(--color-bg); border: 1px solid var(--border-color);
-		border-radius: var(--radius-sm); padding: var(--space-2xs);
-		box-shadow: var(--shadow-md); z-index: 110; min-width: 90px;
-		display: flex; flex-direction: column; gap: 1px;
-	}
-	.switcher-item {
-		display: flex; align-items: center; gap: var(--space-xs);
-		width: 100%; text-align: left; background: transparent; border: none;
-		padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-xs);
-		font-family: var(--font-mono); font-size: var(--font-size-2xs);
-		color: var(--color-text-muted); cursor: pointer;
-		transition: all 100ms linear;
-	}
-	.switcher-item:hover { background: var(--color-bg-alt); }
-	.switcher-item.active { color: var(--color-text); font-weight: 600; }
+	.theme-toggle:hover { color: var(--color-text); }
+	.theme-toggle.dark { color: var(--color-text-muted); }
+	.theme-toggle.dark:hover { color: var(--color-text); }
 </style>

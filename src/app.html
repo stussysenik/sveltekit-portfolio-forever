@@ -1,7 +1,20 @@
 <!doctype html>
-<html lang="en" data-theme="minimal">
+<html lang="en" data-theme="minimal" data-font="inter">
 	<head>
 		<meta charset="utf-8" />
+		<!-- Apply stored theme + font before first paint to prevent a flash of the
+		     wrong theme (FOUC). Mirrors the theme/font xstate machines. -->
+		<script>
+			(function () {
+				try {
+					var t = localStorage.getItem('theme');
+					if (t === 'minimal' || t === 'terminal') document.documentElement.setAttribute('data-theme', t);
+					var f = localStorage.getItem('preferred-font');
+					if (f === 'inter' || f === 'jetbrains' || f === 'crimson')
+						document.documentElement.setAttribute('data-font', f);
+				} catch (e) {}
+			})();
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="view-transition" content="same-origin" />
 		<link rel="icon" href="/favicon.png" />

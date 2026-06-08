@@ -97,6 +97,12 @@
   --color-cloud: #F0EEE9; /* Pantone Cloud Dancer */
   --color-red: #691424; /* Pantone Sceptre Red */
 
+  /* Ink for text sitting ON the fixed category/highlight chips above.
+     These chips keep their bright color in BOTH themes, so their text ink
+     must be theme-independent (not flip white in dark mode). */
+  --color-highlight-ink: #141414; /* on bright chips: yellow, green, gold, pink, cloud, ocean, orange */
+  --color-highlight-ink-inverse: #F7F7F5; /* on dark chips: red */
+
   /* === Borders & Effects === */
   --border-width: 1px;
   --border-width-thick: 1.5px;
@@ -180,30 +186,34 @@
   }
 }
 
-/* ---- THEME: Terminal (Dark) ---- */
+/* ---- THEME: Dark (Polished Luxury — full black, blue-based) ---- */
 [data-theme="terminal"],
 :root:has([data-theme="terminal"]) {
-  --color-bg: #0D1117;
-  --color-bg-alt: #010409;
-  --color-surface: #161B22;
-  --color-surface-raised: #21262D;
+  /* 60% — true black with subtly lifted surfaces for depth */
+  --color-bg: #000000;
+  --color-bg-alt: #08090A;
+  --color-surface: #0C0D0F;
+  --color-surface-raised: #16171A;
 
-  --color-text: #E6EDF3;
-  --color-text-secondary: #7D8590;
-  --color-text-muted: #6E7681;
-  --color-text-subtle: #484F58;
+  /* 30% — neutral luxury greys, no blue cast */
+  --color-text: #F4F4F5;
+  --color-text-secondary: #B4B4B8;
+  --color-text-muted: #8A8A90;
+  --color-text-subtle: #5C5C63;
 
-  --color-accent: #00D9FF;
-  --color-accent-hover: #33E0FF;
-  --color-accent-subtle: #0A2E3B;
+  /* 10% — keep the brand blue, brightened for legibility on black */
+  --color-accent: #3B82F6;
+  --color-accent-hover: #60A5FA;
+  --color-accent-subtle: #11244A;
 
-  --border-color: #30363D;
-  --border-color-strong: #484F58;
-  --border-color-subtle: #21262D;
+  /* hairline borders — the luxury tell */
+  --border-color: #1C1D21;
+  --border-color-strong: #2E2F35;
+  --border-color-subtle: #121316;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.8);
 }
 
 /* ---- THEME: Accessible (High Contrast WCAG AAA) ---- */
