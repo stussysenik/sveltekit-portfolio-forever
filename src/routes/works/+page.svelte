@@ -158,6 +158,7 @@
                                 title={project.title}
                                 loading="lazy"
                                 sandbox="allow-scripts allow-same-origin"
+                                referrerpolicy="strict-origin-when-cross-origin"
                                 class="absolute inset-0 w-full h-full border-none pointer-events-none"
                                 onload={() => settle(i)}
                                 onerror={() => fail(i)}

@@ -31,7 +31,9 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const body = (payload ?? {}) as Record<string, unknown>;
-	const name = typeof body.name === 'string' ? body.name.trim() : '';
+	// Collapse any whitespace (incl. newlines) so a crafted `name` can't inject
+	// extra lines/content into the notification email's subject or body.
+	const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
 	const email = typeof body.email === 'string' ? body.email.trim() : '';
 	// Honeypot: a hidden field real users never see. Bots autofill it.
 	const company = typeof body.company === 'string' ? body.company.trim() : '';

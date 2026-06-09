@@ -31,7 +31,8 @@
                 title={work.title}
                 loading="lazy"
                 allow={work.allow}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="strict-origin-when-cross-origin"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                 class="absolute inset-0 w-full h-full border-none bg-bg-alt"
             ></iframe>
         {:else}

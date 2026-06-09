@@ -85,3 +85,18 @@ on-screen EXPERIMENTAL marker, and not linked from nav. "Anything that's not org
 **Direction:** The aligned /works vision is a shared-element MORPH — grid card → expands to a
 full-viewport master/detail (live site + statement) with a master rail — using the site's
 `STEP_EASE`. See `openspec/changes/001-works-interaction-prototypes/`.
+
+## CORS ≠ framing; security-header mechanism on a prerendered Vercel site (2026-06-09)
+
+**Lesson 1 — Don't conflate CORS with iframe embedding.** CORS governs whether JS can *read* a
+cross-origin `fetch`/XHR response. Whether an `<iframe>` *renders* is governed by the embedded
+site's `X-Frame-Options` / CSP `frame-ancestors`. Adding `Access-Control-Allow-*` does nothing for
+iframes. A "broken localhost embed, fine in prod" was the embedded app's `frame-ancestors` allowing
+only the prod domain — plus a per-origin localStorage theme making empty tiles look like black voids.
+
+**Lesson 2 — On a prerendered SvelteKit+adapter-vercel site, set security headers in `vercel.json`,
+not `hooks.server.ts`.** `+layout.ts` has `prerender = true`, so `handle()` runs at build time and its
+response headers are NOT persisted to static pages → no-op on every real page. Verify the header
+mechanism with `npx vercel build` then inspect `.vercel/output/config.json` (the adapter's own
+`npm run build` won't show the merge; the Vercel CLI build does). Always verify the *delivery
+mechanism*, not just the policy string.

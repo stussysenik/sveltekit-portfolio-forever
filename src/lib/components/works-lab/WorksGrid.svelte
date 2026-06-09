@@ -36,6 +36,7 @@
                 title={w.title}
                 loading="lazy"
                 sandbox="allow-scripts allow-same-origin"
+                referrerpolicy="strict-origin-when-cross-origin"
                 class="absolute inset-0 w-full h-full border-none pointer-events-none"
                 tabindex="-1"
                 onload={() => (loaded[w.slug] = true)}
