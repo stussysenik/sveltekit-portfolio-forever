@@ -78,10 +78,11 @@
 			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{likePick.meta}</span>
 		</div>
 
-		<!-- photos + books nested under likes -->
-		<div class="flex flex-col gap-xl mt-xl pl-md border-l border-border">
+		<!-- photos + books nested under likes — each gets a quiet, instant hover
+		     tint (GPU-composited opacity on a pseudo-element, no JS, no layout). -->
+		<div class="likes-nest flex flex-col gap-xl mt-xl pl-md border-l border-border">
 			<!-- PHOTOS -->
-			<div id="photos" class="scroll-mt-xl">
+			<div id="photos" class="likes-nest__item scroll-mt-xl">
 				{@render sectionHead('/photography', 'PHOTOS')}
 				<ul class="flex flex-wrap gap-sm">
 					{#each photoSeries as s}
@@ -91,7 +92,7 @@
 			</div>
 
 			<!-- BOOKS -->
-			<div id="books" class="scroll-mt-xl">
+			<div id="books" class="likes-nest__item scroll-mt-xl">
 				{@render sectionHead('/books', 'BOOKS')}
 				<div class="flex items-baseline gap-sm flex-wrap">
 					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{bookPick.title}</span>
@@ -207,5 +208,37 @@
 	li[data-highlight="9"] .works-title,
 	li[data-highlight="9"] .works-link {
 		color: var(--color-highlight-ink-inverse) !important;
+	}
+
+	/* Nested LIKES children get a quiet "you are here" hover tint. It's a
+	   pseudo-element behind the text whose opacity fades in — opacity is
+	   GPU-composited, so there's no layout or paint cost per frame and it stays
+	   crisp. Fast (140ms ease-out) and faint: a hint, not a panel. */
+	.likes-nest__item {
+		position: relative;
+	}
+	.likes-nest__item::before {
+		content: '';
+		position: absolute;
+		inset: -0.5rem -0.75rem;
+		z-index: -1;
+		border-radius: var(--radius-md, 8px);
+		background: var(--color-accent-subtle);
+		opacity: 0;
+		transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	/* Gate hover behind a real pointer so taps on touch don't latch the tint. */
+	@media (hover: hover) and (pointer: fine) {
+		.likes-nest__item:hover::before {
+			opacity: 0.55;
+		}
+	}
+	.likes-nest__item:focus-within::before {
+		opacity: 0.55;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.likes-nest__item::before {
+			transition-duration: 80ms;
+		}
 	}
 </style>

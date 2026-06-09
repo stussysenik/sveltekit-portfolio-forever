@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { heading, text, label } from '$lib/styles/typography';
+	import { text, label } from '$lib/styles/typography';
 
 	// Same loose check the server uses — instant feedback, server re-validates.
 	const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -86,12 +86,7 @@
 	}
 </script>
 
-<section class="request-cv" aria-labelledby="request-cv-heading">
-	<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color">
-		<span class="text-accent text-sm">◆</span>
-		<h2 id="request-cv-heading" class={heading({ level: 'section' })}>FULL CV + RÉSUMÉ</h2>
-	</div>
-
+<section class="request-cv" aria-label="Request full CV and résumé">
 	{#if status === 'success'}
 		<p
 			bind:this={successHeading}
@@ -103,12 +98,9 @@
 			résumé to <strong>{email.trim()}</strong> shortly.
 		</p>
 	{:else if !revealed}
-		<!-- Rest: a teaser, not a form. One click confirms + opens the first ask. -->
-		<p class={`${text({ size: 'sm', color: 'muted' })} max-w-prose mb-lg`}>
-			The page above is the short version. Want the complete CV and a downloadable résumé?
-		</p>
-		<button type="button" class="request-cv__cta" onclick={confirmAndReveal}>
-			Request full CV + résumé →
+		<!-- Rest: one lowkey line. Click reveals the same ask (email → name → send). -->
+		<button type="button" class="request-cv__ask" onclick={confirmAndReveal}>
+			Full CV + résumé available on request →
 		</button>
 	{:else}
 		<form class="request-cv__form" onsubmit={handleSubmit} novalidate>
@@ -196,6 +188,30 @@
 </section>
 
 <style>
+	/* Resting state: a quiet one-liner, secondary to the page — no border, no
+	   heading. The arrow nudges on hover, matching the section links elsewhere. */
+	.request-cv__ask {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		font-family: var(--font-mono, monospace);
+		font-size: 0.8125rem;
+		color: var(--color-muted, var(--color-subtle));
+		background: transparent;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		transition: color 150ms ease;
+	}
+	.request-cv__ask:hover {
+		color: var(--color-accent);
+	}
+	.request-cv__ask:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+		border-radius: 2px;
+	}
+
 	.request-cv__cta {
 		display: inline-flex;
 		align-items: center;
