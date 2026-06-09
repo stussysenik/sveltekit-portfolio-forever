@@ -1,5 +1,52 @@
 # Lessons
 
+## 2026-06-09 — A cookie-based session breaks inside a cross-origin iframe (3rd-party cookies)
+
+**Mistake:** The BYOA `/guest` demo embedded on `stussysenik.com/works` showed a login wall, not
+the read-only demo. A subagent guessed "stale Vercel deploy"; I nearly accepted it. The deployed
+code was correct. The real cause: `/guest` sets a `mm_guest` cookie (`SameSite=None; Secure`) then
+redirects to `/`. Inside the iframe that cookie is **third-party**, and Chrome/Edge/Firefox now
+**block unpartitioned third-party cookies by default** — so the cookie was dropped and `/` bounced
+to `/login`. A `curl -L` without a cookie jar reproduced the *symptom* but not the *cause* (curl
+doesn't persist Set-Cookie), which is misleading.
+
+**Rule:** When an embedded (iframed) app loses its session but works when opened directly, suspect
+**third-party-cookie blocking before "stale deploy."** Confirm with a cookie jar
+(`curl -c jar /guest` then `curl -b jar /`) — if the first-party flow works, it's the embed context.
+Fix: add **`Partitioned`** (CHIPS) to the session cookie so it's keyed to the top-level site and
+allowed in the frame (requires `Secure`; Safari is stricter — for full coverage derive guest mode
+from the URL, not a cookie). Verify by injecting the real iframe into a page on the *allowed*
+top-level origin and checking the network log shows `/` → `200` (not `→ /login`).
+
+## 2026-06-09 — "Not loading" in an embed grid is often X-Frame-Options: DENY, not a missing asset
+
+**Mistake:** For the perplexica/FYOA tile "not loading" I first assumed a missing/500'd preview
+PNG. The deployed (origin/master) tile actually **iframed `perplexica.stussysenik.com` directly**,
+which sends `X-Frame-Options: DENY` → the frame is blocked → blank tile. The fix already existed in
+unpushed local commits (switch that tile to a static `preview` screenshot like other gated apps);
+it just needed deploying.
+
+**Rule:** Before chasing assets, `curl -sS -D - <url> | grep -i x-frame-options` /
+`content-security-policy: frame-ancestors`. If an app refuses framing, no iframe will ever render
+it — use a static preview + "Visit →" launch, not an embed. Also: check whether the live deploy
+matches local HEAD (`git rev-list --count origin/master..HEAD`) — the bug may already be fixed in
+unpushed commits.
+
+## 2026-06-08 — Frequent hovers want instant GPU tints, not gliding boxes
+
+**Mistake:** For the home-page LIKES nest (PHOTOS/BOOKS) I shipped a GSAP highlight box that
+glided between the hovered child's bounds over 420ms, animating `width`/`height`. Two failures:
+(1) a hover is seen dozens of times a session — per Emil's framework it should be *drastically
+reduced or removed*, never a 420ms slide; and (2) animating `width`/`height` triggers layout
+every frame, the opposite of the "GPU/NVIDIA" snap the brand wants. On screen it read as a heavy
+solid-blue panel sliding around — fails the Linear/Vercel/Google minimalism bar.
+
+**Rule:** For hover affordances, prefer a pure-CSS `::before` tint whose **opacity** fades in
+(opacity is GPU-composited — no layout, no per-frame paint), ≤150ms `ease-out`, faint not solid,
+theme-aware via a token. No JS, no GSAP, no `width`/`height` animation. Gate `:hover` behind
+`@media (hover: hover) and (pointer: fine)` and mirror it with `:focus-within` for keyboard.
+Reserve motion-rich treatments for rare/first-time moments, not things repeated all session.
+
 ## 2026-06-06 — Diagnose the deploy/hosting layer before the UI layer
 
 **Mistake:** Given a screenshot of `stussysenik.com` rendering the BYOA guest app, I assumed the
