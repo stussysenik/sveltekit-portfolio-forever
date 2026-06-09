@@ -1,5 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { renderCvRequestEmail } from '$lib/email/cvRequest';
 
 // This route is dynamic (serverless on Vercel). The rest of the site is
 // prerendered via the root +layout.ts, so we must opt this endpoint out —
@@ -8,11 +9,16 @@ export const prerender = false;
 
 // Where the "someone wants your CV" ping lands. Reply-To is set to the
 // requester, so hitting Reply in Gmail goes straight back to them.
-const NOTIFY_TO = 'itsmxzou@gmail.com';
+//
+// MUST be the Resend account's own address while sending from the shared
+// onboarding@resend.dev domain — Resend 403s any other recipient until a
+// custom domain is verified. To route this to itsmxzou@gmail.com (or to email
+// requesters directly), verify a domain at resend.com/domains and update FROM.
+const NOTIFY_TO = 'senik456@gmail.com';
 
-// Resend's sandbox sender. It can deliver to the Resend account owner's
-// own verified address with zero domain setup — perfect for a notify-only
-// flow. Swap to a verified-domain address later for branded mail.
+// Resend's sandbox sender. It can deliver ONLY to the Resend account owner's
+// own address with zero domain setup — fine for a notify-only flow. Swap to a
+// verified-domain address (e.g. cv@stussysenik.com) to mail anyone.
 const FROM = 'CV Requests <onboarding@resend.dev>';
 
 // Deliberately loose: one @, one dot after it, no spaces. We are not trying
@@ -55,6 +61,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ error: 'The request form is temporarily unavailable.' }, { status: 503 });
 	}
 
+	// Branded, design-system-aligned notification (HTML + plain-text fallback).
+	const { subject, html, text } = renderCvRequestEmail({ name, email });
+
 	const res = await fetch('https://api.resend.com/emails', {
 		method: 'POST',
 		headers: {
@@ -65,10 +74,9 @@ export const POST: RequestHandler = async ({ request }) => {
 			from: FROM,
 			to: [NOTIFY_TO],
 			reply_to: email,
-			subject: `CV request from ${name}`,
-			text:
-				`${name} (${email}) requested your full CV + résumé from stussysenik.com/cv.\n\n` +
-				`Reply to this email to send it straight to them.`
+			subject,
+			html,
+			text
 		})
 	});
 
