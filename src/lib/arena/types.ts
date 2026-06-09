@@ -68,3 +68,24 @@ export interface LikesData {
 	ok: boolean;
 	error: string | null;
 }
+
+/**
+ * A lightweight directory entry for /likes/miscellaneous — enough to render a
+ * channel card and link into the full view, without fetching every block.
+ */
+export interface ChannelSummary {
+	title: string;
+	slug: string;
+	/** Number of contents (the "{N} things" count). */
+	length: number;
+	/** ISO timestamp of the last Are.na edit — powers "updated X ago". */
+	updatedAt: string;
+	/** Only publicly-viewable states reach the UI. */
+	visibility: 'public' | 'closed';
+}
+
+/** The /likes/miscellaneous payload: a list with the same calm-fallback contract. */
+export interface ChannelListData {
+	channels: ChannelSummary[];
+	ok: boolean;
+}

@@ -78,6 +78,7 @@
 	<header class="likes-header">
 		<div class="flex items-baseline gap-sm mb-xs pb-sm border-b border-color">
 			<h1 class={heading({ level: 'page' })}>{channel?.title ?? 'Things I Like'}</h1>
+			<a class="likes-more font-mono" href="/likes/miscellaneous">miscellaneous →</a>
 		</div>
 		<p class={text({ size: 'sm', color: 'muted', leading: 'relaxed' })}>
 			{channel?.description ?? 'Things I appreciate just like the /friendly-reminder 💙'}
@@ -140,6 +141,17 @@
 	}
 	.likes-source:hover {
 		color: var(--color-text-secondary);
+	}
+
+	.likes-more {
+		margin-left: auto;
+		font-size: var(--font-size-2xs);
+		color: var(--color-text-subtle);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+	.likes-more:hover {
+		color: var(--color-accent);
 	}
 
 	/* A quiet status light: dim by default, a soft blue pulse when the board

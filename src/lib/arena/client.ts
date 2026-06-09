@@ -11,10 +11,20 @@
 // it, so there is exactly one place that knows Are.na's wire format.
 
 import { env } from '$env/dynamic/private';
-import type { BlockKind, LikeBlock, LikeChannel, LikeImage, LikesData } from './types';
+import type {
+	BlockKind,
+	ChannelListData,
+	ChannelSummary,
+	LikeBlock,
+	LikeChannel,
+	LikeImage,
+	LikesData
+} from './types';
 
 const BASE = 'https://api.are.na/v3';
 const SLUG = 'friendly-reminder-z4qccthimes';
+const OWNER = 'stussy-senik'; // the only account whose channels we ever surface
+const OWNER_ID = 593377; // guards against connected-but-not-owned channels in /contents
 const PER_PAGE = 100;
 const MAX_PAGES = 20; // safety rail; a personal board is nowhere near 2000 blocks
 
@@ -135,20 +145,43 @@ function normalizeChannel(meta: any): LikeChannel {
 	};
 }
 
+const FALLBACK: LikesData = { channel: null, blocks: [], ok: false, error: 'unavailable' };
+
 /**
- * Fetch + normalize the whole board. Never throws: on any failure (missing
- * token, private/closed board, Are.na down) it resolves to `{ ok: false }`
- * with the reason, so callers render a calm fallback instead of a 500.
+ * Core loader for any single channel by slug. Never throws.
  *
- * Pass SvelteKit's request-scoped `fetch` from `load`/endpoints so SSR fetches
- * are traced and deduped; defaults to global `fetch` for standalone use.
+ * `requirePublic` is the security boundary for the public [channel] route: our
+ * token can read PRIVATE channels too, so without this guard a guessed slug
+ * would leak a private board. When set, a private channel (or a 4xx — missing /
+ * forbidden) resolves to `null`, which the route turns into a 404. When unset
+ * (the owner's own /likes board), any failure resolves to the calm `{ ok:false }`
+ * fallback instead.
+ *
+ * Pass SvelteKit's request-scoped `fetch` so SSR fetches are traced and deduped.
  */
-export async function fetchLikes(fetchFn: typeof fetch = fetch): Promise<LikesData> {
+async function loadChannel(
+	slug: string,
+	fetchFn: typeof fetch,
+	requirePublic: boolean
+): Promise<LikesData | null> {
+	let meta: any;
 	try {
-		const meta = await arena(`/channels/${SLUG}`, fetchFn);
+		meta = await arena(`/channels/${slug}`, fetchFn);
+	} catch (err) {
+		const msg = (err as Error).message;
+		console.error(`[arena] channel "${slug}" meta failed:`, msg);
+		// A 4xx on a public lookup means "no such public channel" → 404.
+		if (requirePublic && /HTTP 4\d\d/.test(msg)) return null;
+		return requirePublic ? null : FALLBACK;
+	}
+
+	// Security guard: never expose a private channel through the public route.
+	if (requirePublic && meta?.visibility === 'private') return null;
+
+	try {
 		const blocks: LikeBlock[] = [];
 		for (let page = 1; page <= MAX_PAGES; page++) {
-			const res = await arena(`/channels/${SLUG}/contents?per=${PER_PAGE}&page=${page}`, fetchFn);
+			const res = await arena(`/channels/${slug}/contents?per=${PER_PAGE}&page=${page}`, fetchFn);
 			for (const raw of res.data as RawBlock[]) {
 				const block = normalizeBlock(raw);
 				if (block) blocks.push(block);
@@ -157,10 +190,61 @@ export async function fetchLikes(fetchFn: typeof fetch = fetch): Promise<LikesDa
 		}
 		return { channel: normalizeChannel(meta), blocks, ok: true, error: null };
 	} catch (err) {
-		// Log the real reason (missing token, 401, Are.na down) server-side only —
-		// never ship internal detail (env var names, upstream URLs/status) to the
-		// client, where it would be recon for an attacker. Callers only read `ok`.
-		console.error('[arena] fetchLikes failed:', (err as Error).message);
-		return { channel: null, blocks: [], ok: false, error: 'unavailable' };
+		// Meta was fine but contents hiccuped — keep the header, drop to fallback.
+		console.error(`[arena] channel "${slug}" contents failed:`, (err as Error).message);
+		return { channel: normalizeChannel(meta), blocks: [], ok: false, error: 'unavailable' };
+	}
+}
+
+/**
+ * Fetch + normalize the friendly-reminder board (the /likes home). Never throws:
+ * on any failure it resolves to `{ ok:false }` so the page renders a calm
+ * fallback instead of a 500.
+ */
+export async function fetchLikes(fetchFn: typeof fetch = fetch): Promise<LikesData> {
+	return (await loadChannel(SLUG, fetchFn, false)) ?? FALLBACK;
+}
+
+/**
+ * Fetch one publicly-viewable channel for /likes/[channel]. Returns `null` for
+ * a private / non-existent slug so the route can 404 — see `requirePublic` above.
+ */
+export function fetchChannel(slug: string, fetchFn: typeof fetch = fetch): Promise<LikesData | null> {
+	return loadChannel(slug, fetchFn, true);
+}
+
+/**
+ * List the owner's publicly-viewable channels (visibility public|closed) that
+ * actually have content. Future channels appear automatically — the page mirrors
+ * Are.na visibility, so curation happens there, not in code. Never throws.
+ */
+export async function fetchChannelList(fetchFn: typeof fetch = fetch): Promise<ChannelListData> {
+	try {
+		const seen = new Set<string>();
+		const channels: ChannelSummary[] = [];
+		for (let page = 1; page <= MAX_PAGES; page++) {
+			const res = await arena(`/users/${OWNER}/contents?per=${PER_PAGE}&page=${page}`, fetchFn);
+			for (const c of (res.data ?? []) as any[]) {
+				if (c.type !== 'Channel' || c.owner?.id !== OWNER_ID) continue;
+				if (c.visibility !== 'public' && c.visibility !== 'closed') continue;
+				const length: number = c.counts?.contents ?? c.length ?? 0;
+				if (length < 1 || seen.has(c.slug)) continue;
+				seen.add(c.slug);
+				channels.push({
+					title: c.title ?? c.slug,
+					slug: c.slug,
+					length,
+					updatedAt: c.updated_at ?? new Date(0).toISOString(),
+					visibility: c.visibility
+				});
+			}
+			if (!res.meta?.has_more_pages) break;
+		}
+		// Most recently active first.
+		channels.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+		return { channels, ok: true };
+	} catch (err) {
+		console.error('[arena] fetchChannelList failed:', (err as Error).message);
+		return { channels: [], ok: false };
 	}
 }
