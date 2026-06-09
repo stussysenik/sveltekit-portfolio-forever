@@ -79,7 +79,35 @@
         },
     ];
 
+    // Controlled, chronological loading: tiles reveal strictly in order,
+    // top-to-bottom. Only the tile at `gate` (and everything before it) is
+    // allowed to start loading; the next one starts only once the current one
+    // *settles* — onload, onerror, or a timeout. This keeps the reveal ordered
+    // and stops a single blocked/missing embed from spinning forever.
     let loaded: Record<number, boolean> = $state({});
+    let errored: Record<number, boolean> = $state({});
+    let gate = $state(0);
+
+    function settle(i: number) {
+        if (loaded[i]) return;
+        loaded[i] = true;
+        if (i >= gate) gate = i + 1; // open the gate for the next tile in sequence
+    }
+
+    function fail(i: number) {
+        errored[i] = true; // a missing/broken embed → show the launch panel, not an endless shimmer
+        settle(i);
+    }
+
+    // Safety valve: a cross-origin iframe (or a 500'd preview) may never fire
+    // onload. Give the active tile a grace period, then advance so the chain
+    // can't stall the tiles below it.
+    $effect(() => {
+        const active = gate;
+        if (active >= projects.length || loaded[active]) return;
+        const t = setTimeout(() => settle(active), 5000);
+        return () => clearTimeout(t);
+    });
 </script>
 
 <svelte:head>
@@ -104,30 +132,38 @@
                 <div
                     class="relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
                 >
-                    {#if project.preview}
+                    {#if project.preview && !errored[i]}
+                        <!-- Static preview: only set src once this tile reaches
+                             the gate, so previews load in sequence too. -->
                         <a
                             href={project.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="absolute inset-0 block"
                         >
-                            <img
-                                src={project.preview}
-                                alt={project.title}
-                                class="w-full h-full object-cover object-top"
-                                onload={() => (loaded[i] = true)}
-                            />
+                            {#if i <= gate}
+                                <img
+                                    src={project.preview}
+                                    alt={project.title}
+                                    class="w-full h-full object-cover object-top"
+                                    onload={() => settle(i)}
+                                    onerror={() => fail(i)}
+                                />
+                            {/if}
                         </a>
-                    {:else}
-                        <iframe
-                            src={project.url}
-                            title={project.title}
-                            loading="lazy"
-                            sandbox="allow-scripts allow-same-origin"
-                            class="absolute inset-0 w-full h-full border-none pointer-events-none"
-                            onload={() => (loaded[i] = true)}
-                            tabindex="-1"
-                        ></iframe>
+                    {:else if !project.preview && !errored[i]}
+                        {#if i <= gate}
+                            <iframe
+                                src={project.url}
+                                title={project.title}
+                                loading="lazy"
+                                sandbox="allow-scripts allow-same-origin"
+                                class="absolute inset-0 w-full h-full border-none pointer-events-none"
+                                onload={() => settle(i)}
+                                onerror={() => fail(i)}
+                                tabindex="-1"
+                            ></iframe>
+                        {/if}
                         <a
                             href={project.url}
                             target="_blank"
@@ -136,6 +172,20 @@
                         >
                             <span
                                 class="font-mono text-sm font-medium text-white bg-black/70 px-lg py-sm rounded-sm opacity-0 translate-y-1 transition-all hover:opacity-100 hover:translate-y-0"
+                                >Visit →</span
+                            >
+                        </a>
+                    {:else}
+                        <!-- Embed couldn't load (missing preview / blocked frame)
+                             — degrade to a clear launch panel instead of a dead tile. -->
+                        <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="absolute inset-0 flex items-center justify-center bg-bg-alt no-underline z-2 transition-colors hover:bg-black/5"
+                        >
+                            <span
+                                class="font-mono text-sm font-medium text-text bg-surface border border-color px-lg py-sm rounded-sm shadow-sm transition-transform hover:translate-y-[-1px]"
                                 >Visit →</span
                             >
                         </a>
