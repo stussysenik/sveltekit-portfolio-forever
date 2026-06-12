@@ -23,14 +23,14 @@
 
 	<!-- Right: command palette · status · theme · font -->
 	<div class="cluster right">
-		<button class="cmd-chip" onclick={openPalette} aria-label="Open command palette">
+		<!-- <button class="cmd-chip" onclick={openPalette} aria-label="Open command palette">
 			<kbd>/</kbd><span class="cmd-label">for CMDs</span>
-		</button>
-		<span class="divider" aria-hidden="true">·</span>
+		</button> -->
+		<!-- <span class="divider" aria-hidden="true">·</span> -->
 		<span class="status">
 			<span class="dot" aria-hidden="true"></span><span class="status-label">available</span>
 		</span>
-		<span class="divider" aria-hidden="true">·</span>
+		<!-- <span class="divider" aria-hidden="true">·</span> -->
 		<ThemeSwitcher />
 		<FontSwitcher />
 	</div>
