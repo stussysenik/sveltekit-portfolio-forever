@@ -1,6 +1,6 @@
 /**
  * Layout Configuration
- * 
+ *
  * Centralized configuration for layout features and maintenance mode
  */
 
@@ -29,6 +29,12 @@ export const layoutConfig = {
          * Hidden by default — the route still resolves by direct URL.
          */
         showGifts: false,
+
+	/**
+	 * Show the /talks link in the main nav.
+	 * Hidden until there are talks to list — the route still resolves by URL.
+	 */
+	showTalks: false,
 
         /**
          * EXPERIMENTAL — temporary, remove after experiment.

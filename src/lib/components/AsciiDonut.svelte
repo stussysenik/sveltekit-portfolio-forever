@@ -55,7 +55,18 @@
 		animationFrame = requestAnimationFrame(loop);
 	}
 
+	// Paint one frame synchronously at init so the very first render — SSR HTML
+	// and client hydration alike — already shows a full donut. Without this the
+	// <pre> mounts empty, the hero box collapses, then snaps open when the first
+	// rAF lands: the layout shift that read as "initial placement seems off".
+	// renderDonut is deterministic for a given A/B, so SSR and client agree.
+	renderDonut();
+
 	$effect(() => {
+		// Respect the user's motion preference: leave the static frame in place
+		// rather than spinning. Essentialism — the donut still reads as itself.
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+		if (reduce.matches) return;
 		animationFrame = requestAnimationFrame(loop);
 		return () => cancelAnimationFrame(animationFrame);
 	});
@@ -73,20 +84,24 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		/* Become the sizing reference for the glyphs below, so the donut scales
+		   to ITS box — not the viewport. At 861–1000px the hero is still two
+		   columns and this box is ~half the screen; viewport units would size
+		   the art for the full width and clip it. cqw tracks the real box. */
+		container-type: inline-size;
 	}
 	.donut-pre {
 		font-family: var(--font-mono);
-		font-size: var(--font-size-2xs);
+		/* The art is 64 monospace columns wide. One monospace glyph advances
+		   ~0.6em, so the block spans ~38.4em; sizing the font at 2.5cqw keeps
+		   all 64 columns inside the box at every width (no clipping on phones),
+		   clamped so it never gets unreadably small or cartoonishly large. */
+		font-size: clamp(4px, 2.5cqw, var(--font-size-base));
 		line-height: 1;
 		color: var(--color-highlight);
 		white-space: pre;
 		margin: 0;
 		padding: 0;
 		flex-shrink: 0;
-	}
-	@media (min-width: 768px) {
-		.donut-pre {
-			font-size: var(--font-size-xs);
-		}
 	}
 </style>

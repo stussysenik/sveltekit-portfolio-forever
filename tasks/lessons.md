@@ -127,3 +127,15 @@ session. Rule: verify pages with `playwright-cli` (headless by default) or plain
 `curl` against SSR output. Never spawn a headed browser unless the user asks to
 watch. Also: a stale chrome-devtools profile lock means a previous session's
 browser survived — kill it rather than working around it.
+
+---
+
+`<svelte:html>` is NOT a valid tag in this project's Svelte build (5.55.9) —
+svelte-check rejects it (valid: head/options/window/document/body/element/
+component/self/fragment/boundary). To toggle a class on the real scroller
+(<html>, the scroll container) per-route, do it in `onMount`:
+`document.documentElement.classList.add('x'); return () => …remove('x')`.
+Client-only is fine for scroll-snap (progressive enhancement).
+
+Reminder to self: I used the chrome-devtools MCP (headed) again this session
+despite the standing rule above. Use playwright-cli/curl headless next time.

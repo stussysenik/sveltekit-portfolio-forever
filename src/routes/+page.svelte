@@ -4,9 +4,20 @@
 	import { nowLine } from '$lib/data/now';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
+	import ExperimentList from '$lib/components/ExperimentList.svelte';
 	import PhotoGrid from '$lib/components/photos/PhotoGrid.svelte';
 	import { photos } from '$lib/data/photos';
 	import { heading, text, label } from '$lib/styles/typography';
+	import { onMount } from 'svelte';
+
+	// Only the home feed snaps. Tag the real scroller (<html>) while this page is
+	// mounted and clean it off on navigate, so no other route inherits the
+	// behaviour. (svelte:html isn't available here, so we toggle the class
+	// directly — client-only, which is correct: snapping is enhancement.)
+	onMount(() => {
+		document.documentElement.classList.add('home-snap');
+		return () => document.documentElement.classList.remove('home-snap');
+	});
 
 	// Same formatter the /cv page uses, so the home CV section and the full CV
 	// render education identically — one shape, two surfaces.
@@ -55,7 +66,7 @@
      dropdown, so it's expressed in exactly one place. -->
 <div class="flex flex-col">
 	<!-- WORKS -->
-	<section id="works" class="mb-section-gap scroll-mt-xl">
+	<section id="works" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/works', 'WORKS', sortedWorks.length)}
 		<ul class="flex flex-col gap-sm">
 			{#each sortedWorks as entry}
@@ -74,9 +85,17 @@
 		</ul>
 	</section>
 
+	<!-- EXPERIMENTS — the playgrounds, surfaced here so the feed leads somewhere
+	     to explore. Same one-liner-per-child language as the /experiments hub;
+	     both render from the single `experiments` source. -->
+	<section id="experiments" class="feed-section mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/experiments', 'EXPERIMENTS')}
+		<ExperimentList />
+	</section>
+
 	<!-- PROCESS — the central philosophy of the piece. Given room to read as an
 	     emblem: large, centered, the visual anchor of the whole feed. -->
-	<section id="process" class="mb-section-gap scroll-mt-xl">
+	<section id="process" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
 		<div class="process-stage flex flex-col items-center justify-center gap-lg">
 			<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>REMIX, RE-THINK RE:IMAGINE</p>
@@ -86,7 +105,7 @@
 
 	<!-- PHOTOS — a big, centered single-column gallery, like a photographer's
 	     index page, that leads into the full visual log at /likes/photos. -->
-	<section id="photos" class="mb-section-gap scroll-mt-xl">
+	<section id="photos" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/likes/photos', 'PHOTOS', photos.length)}
 		<a href="/likes/photos" class="block no-underline">
 			<PhotoGrid items={photos} size="lg" />
@@ -94,14 +113,14 @@
 	</section>
 
 	<!-- NOW -->
-	<section id="now" class="mb-section-gap scroll-mt-xl">
+	<section id="now" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/now', 'NOW')}
 		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{nowLine}</p>
 	</section>
 
 	<!-- CV — mirrors the /cv page: name, one-line summary, then the same
 	     education list rendered through the same formatter. -->
-	<section id="cv" class="mb-section-gap scroll-mt-xl">
+	<section id="cv" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/cv', 'CV')}
 		<div class="flex flex-col gap-lg">
 			<div class="flex flex-col gap-xs">
@@ -128,6 +147,29 @@
 </div>
 
 <style>
+	/* "Snapped, gripped to precise points." Each feed section is a snap target;
+	   the scroller (<html>) only engages proximity snapping on small screens, so
+	   the phone settles each section cleanly into view while desktop stays free.
+	   Proximity, not mandatory — sections taller than the viewport (works,
+	   photos) must never trap the scroll. scroll-padding-top clears the fixed
+	   header so a snapped section lands just beneath it, not under it. */
+	.feed-section {
+		scroll-snap-align: start;
+	}
+	:global(html.home-snap) {
+		scroll-padding-top: var(--space-2xl);
+	}
+	@media (max-width: 860px) {
+		:global(html.home-snap) {
+			scroll-snap-type: y proximity;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(html.home-snap) {
+			scroll-snap-type: none;
+		}
+	}
+
 	.hero-row {
 		display: flex;
 		flex-wrap: wrap;

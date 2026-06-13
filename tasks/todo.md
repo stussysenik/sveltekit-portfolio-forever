@@ -116,3 +116,61 @@ Done & verified in-browser (desktop 1280 + mobile 390):
 - Disciplined uniform box grid: 2 cols (mobile) / 3 (sm) / 4 (lg). Subtle fade-up + hover lift, reduced-motion respected.
 - Decisions: kept private + v3 token (not made public); essentialist uniform-square boxes (not variable masonry spans); ISR 60s + 30s client poll.
 - Renderers for image/link/note/file kinds are coded but the board currently holds only video Embeds — add other block types on Are.na to see them.
+
+---
+
+# Apple-philosophy mobile-first polish + /experiments + likes DRY — 2026-06-13
+
+Branch: `feat/hybrid-blog`. Snap every surface to precise points; essentialist, mobile-first.
+
+## A. AsciiDonut hero — fix "initial placement seems off"
+- [ ] Render one frame synchronously at init (no empty→pop CLS; SSR shows a full donut)
+- [ ] Scale type with `clamp()` so all 64 columns fit a ~360px phone
+- [ ] Reserve space via `aspect-ratio` (kill layout shift)
+- [ ] Freeze to a single static frame under `prefers-reduced-motion`
+
+## B. Home feed — scroll-snap "gripped to precise points" + precision
+- [ ] `scroll-snap-type: y proximity` on feed (touch/small screens only); each section `scroll-snap-align: start`
+- [ ] Consistent vertical rhythm via `--section-gap`; aligned ◆ headers
+- [ ] ProcessCycle centered/responsive (geometry already clean — light touch)
+
+## C. /experiments parent + one-liner children
+- [ ] `src/lib/data/experiments.ts` — Labs (live → /labs) + "soon" one-liners, no broken links
+- [ ] `src/routes/experiments/+page.svelte` — one-liner children, ◆ header language
+- [ ] Nav: add `experiments` BEFORE `process` in ShellHeader
+- [ ] Home feed: add EXPERIMENTS section before PROCESS (discoverability)
+
+## D. /likes + /friendly-reminder — DRY + less confusing
+- [ ] Extract shared `LiveBoard.svelte` (poll, stamp, live-dot, grid, empty states)
+- [ ] Use `$lib/utils/time` relativeTime (drop the two local copies)
+- [ ] One-liner clarifier on each page (likes = the hub; friendly-reminder = just the board)
+- [ ] Unify header treatment (◆ glyph on both)
+
+## E. Verify + ship
+- [x] Dev server visual check at mobile viewport for each surface (390×844)
+- [x] `npm run check` (0 errors) + `npm run build` (prerendered, 5.57s) pass
+- [ ] Merge to master; hand off `! vercel --prod`
+
+Plus (mid-flight request): hide `/talks` from nav via `layoutConfig.showTalks` (route still resolves).
+
+## Review
+
+Done & verified in-browser at 390px + production build:
+- **AsciiDonut**: paints one deterministic frame at init (no empty→pop CLS, SSR-safe), scales via
+  `container-type: inline-size` + `clamp(4px, 2.5cqw, …)` so all 64 cols fit any width (no phone
+  clipping), and freezes to a static frame under `prefers-reduced-motion`. Centered, unclipped.
+- **Home scroll-snap**: `:global(html.home-snap)` (class toggled in `onMount`, since `<svelte:html>`
+  is NOT a valid tag in this Svelte build) → `scroll-snap-type: y proximity` ≤860px only; each
+  `.feed-section` is `scroll-snap-align: start`; `scroll-padding-top` clears the fixed header;
+  disabled under reduced-motion. Proximity (not mandatory) so tall sections never trap scroll.
+- **/experiments**: new parent index from `$lib/data/experiments.ts`, rendered by the shared
+  `ExperimentList` (mirror of `LikesCollections`). 5 LIVE children (Labs/OS/Terminal/Scratchpad/
+  Minor) as one-liners — all real routes, zero broken links. `href?`-omitted entries render as a
+  muted "soon" (pattern ready for build-out). Nav: `experiments` slotted first, before `process`.
+  Also surfaced as a home feed section (before PROCESS) from the same source.
+- **/likes + /friendly-reminder DRY**: extracted `LiveBoard.svelte` (poll, stamp, live-dot, empty
+  states, grid) — both pages are now thin callers. Removed the two duplicate `relativeTime` copies
+  in favour of `$lib/utils/time`. One-line identities disambiguate them ("the hub …" vs "just the
+  board …"); header unified on the ◆ glyph. Verified both render identically + 0 console errors.
+- **/talks** hidden from nav (`showTalks: false`), route still resolves by URL.
+- `npm run check`: 0 errors (12 warnings all pre-existing). `npm run build`: prerendered all pages.
