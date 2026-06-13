@@ -1,8 +1,38 @@
+/**
+ * Server half of the post page: resolves everything *serializable*.
+ *
+ * - Markdown slug → return its meta (title/date/readTime); the compiled
+ *   Svelte component itself can't cross the server→client boundary, so the
+ *   sibling +page.ts attaches it.
+ * - Otherwise → fetch the full Sanity post, 404 if unknown.
+ * - Both also get prev/next neighbors from the merged feed so long-form
+ *   readers can keep going (Substack-style "older / newer" footer nav).
+ */
+import { error } from '@sveltejs/kit';
 import type { SanityPost } from '$lib/sanity/types';
 import { client } from '$lib/sanity/client';
 import { postBySlugQuery } from '$lib/sanity/queries';
+import { markdownPostMeta } from '$lib/posts/meta';
+import { adjacentPosts } from '$lib/posts/feed.server';
+import type { BlogPostMeta } from '$lib/posts/types';
 
-export async function load({ params }) {
+export async function load({ params }): Promise<{
+	post: SanityPost | null;
+	markdownMeta: BlogPostMeta | null;
+	newer: BlogPostMeta | null;
+	older: BlogPostMeta | null;
+}> {
+	const { newer, older } = await adjacentPosts(params.slug);
+
+	const markdownMeta = markdownPostMeta(params.slug);
+	if (markdownMeta) {
+		return { post: null, markdownMeta, newer, older };
+	}
+
 	const post: SanityPost | null = await client.fetch(postBySlugQuery, { slug: params.slug });
-	return { post };
+	if (!post) {
+		error(404, 'Post not found');
+	}
+
+	return { post, markdownMeta: null, newer, older };
 }

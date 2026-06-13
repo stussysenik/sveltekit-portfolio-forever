@@ -24,3 +24,7 @@ vite.config.ts.timestamp-*
 
 # Erlang crash dumps (junk)
 erl_crash.dump
+
+# Aider (keep .aider.conf.yml tracked)
+.aider*
+!.aider.conf.yml

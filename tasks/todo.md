@@ -1,3 +1,68 @@
+# Hybrid blog (SSG markdown + Sanity) with unified design system — 2026-06-13
+
+## Context
+
+`/blog` currently only lists Sanity CMS posts. Goal: author posts as local
+markdown files (SSG, compiled by mdsvex at build time) AND via Sanity, merged
+into one feed and rendered through one shared layout so the two sources are
+visually indistinguishable. Also: make the green "available" footer status a
+visibly pulsating chip.
+
+```mermaid
+flowchart TD
+    A[Markdown files in src/lib/posts/content] -->|mdsvex + import.meta.glob| B[Unified BlogPostMeta]
+    C[Sanity CMS posts] -->|GROQ fetch at prerender| B
+    B --> D[/blog index — one card design/]
+    B --> E{slug source?}
+    E -->|markdown| F[Svelte component body]
+    E -->|sanity| G[PortableText body]
+    F --> H[PostLayout.svelte — shared header, prose styles, footer]
+    G --> H
+```
+
+## Plan
+
+- [x] 1. `src/lib/posts/types.ts` — unified `BlogPostMeta` type
+- [x] 2. `src/lib/posts/meta.ts` — eager frontmatter + word-count loader (server)
+- [x] 3. `src/lib/posts/load.ts` — lazy component loader for post pages (universal)
+- [x] 4. Demo markdown post in `src/lib/posts/content/`
+- [x] 5. `PostLayout.svelte` — shared post shell + prose styles (extracted from [slug] page, design unchanged)
+- [x] 6. `/blog/+page.server.ts` — merge + sort both sources; fix Sanity read-time via GROQ word count
+- [x] 7. `/blog/+page.svelte` — consume unified meta; tokenize hardcoded tag color
+- [x] 8. `/blog/[slug]/+page.server.ts` + new `+page.ts` — route slug to the right source
+- [x] 9. `/blog/[slug]/+page.svelte` — PostLayout wrapping PortableText | markdown component
+- [x] 10. ShellFooter — pulsating dot (pill chip reverted per user feedback; reduced-motion respected)
+- [x] 11. Verify: build + visual check in browser
+
+### Round 2 (user feedback + Substack apparatus)
+
+- [x] `feed.server.ts` — shared merged feed; `adjacentPosts()` for older/newer nav
+- [x] PostLayout: reading progress bar, byline, DOM-derived TOC (reuses TableOfContents),
+      share row (copy/X/email), older↔newer nav, subscribe box
+- [x] `/feed.xml` + `/feed.json` — real prerendered feeds (were 404s the head already linked)
+- [x] Kitchen-sink reference post `anatomy-of-a-note` (markdown now; Sanity twin via
+      `scripts/seed-sanity-anatomy.ts`, needs SANITY_WRITE_TOKEN — same slug, markdown shadows
+      CMS until the .md is deleted)
+- [x] `PortableTextCode.svelte` — CMS code blocks render like markdown ones
+- [x] LaTeX: remark-math@3 + rehype-katex@6 (v5/v7 silent no-op with mdsvex 0.12), KaTeX CSS
+      scoped to PostLayout — build-time math, zero client JS
+- [x] Footer: pill reverted to plain pulsing dot; divider middot designed as a unit
+- [x] Header: likes dropdown anchors under the whole "likes ▾" unit, children get └ ticks
+- [x] `docs/sanity-studio-blog.md` — focused Studio schema (code-input, hotspot, trimmed styles)
+
+## Review
+
+- Both sources flow through one `BlogPostMeta` + one `PostLayout`; cards and post pages are
+  identical regardless of source. Verified headlessly (playwright-cli) — index, markdown post,
+  Sanity post, math section, TOC scroll-spy, share/nav/subscribe footer: 0 console errors.
+- Markdown wins slug collisions → the seeded Sanity twin takes over by deleting the .md.
+- Read time now real for Sanity cards via GROQ `count(string::split(pt::text(body), " "))`.
+- Hardcoded `oklch(0.932 0.042 264)` tag backgrounds → theme-aware `--color-accent-subtle`.
+- Outstanding (needs user): run the seed script with a write token; optionally add
+  `@sanity/code-input` to the Studio per docs/sanity-studio-blog.md.
+
+---
+
 # /works pop-up detail system
 
 Goal: every `/works` tile can open a focused detail pop-up holding an artist's

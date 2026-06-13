@@ -10,6 +10,18 @@ description: What I'm focused on right now
 <meta name="description" content="What I'm focused on right now" />
 </svelte:head>
 
+Applying to Windmill:
+- building context graphs for HR mainly gathering data from Slack interfaces
+- how we could implement something useful pick out some actual diamonds
+- 
+
+Ramp is about provisioning, Notion
+
+Okay so what are the goals? Well you need to 
+
+# This is a test of my website
+
+Oh wow, this is quite awesome the fact that it gets to stay frontend/backend and such
 
 <!--Currently fixing this portfolio.-->
 <!--# Get to know me in 10 decoration-dotte-->

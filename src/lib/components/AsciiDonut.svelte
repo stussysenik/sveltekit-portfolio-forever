@@ -6,7 +6,8 @@
 	const frameInterval = 1000 / targetFPS;
 	let A = 0;
 	let B = 0;
-
+	// TODO: Optimize donut rendering performance
+	// FIXME: Add mobile-specific frame rate throttling
 	const width = 64;
 	const height = 32;
 	const bufferSize = width * height;

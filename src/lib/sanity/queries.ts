@@ -5,7 +5,8 @@ export const postsQuery = `*[_type == "post" && defined(slug.current)]|order(pub
 	publishedAt,
 	excerpt,
 	tags,
-	image
+	image,
+	"words": count(string::split(pt::text(body), " "))
 }`;
 
 export const postBySlugQuery = `*[_type == "post" && slug.current == $slug][0]{

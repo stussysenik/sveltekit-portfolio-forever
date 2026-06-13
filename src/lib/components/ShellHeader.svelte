@@ -44,7 +44,12 @@
 	function toggleLikes(e: MouseEvent) {
 		likesExpanded = !likesExpanded;
 		if (likesExpanded) {
-			const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+			// Anchor under the WHOLE "likes ▾" group (not the caret), so the
+			// children visually hang beneath their parent — unambiguous IA.
+			const group =
+				(e.currentTarget as HTMLElement).closest('.shell-nav-group') ??
+				(e.currentTarget as HTMLElement);
+			const r = group.getBoundingClientRect();
 			dropPos = { top: r.bottom + 6, left: r.left };
 		}
 	}
@@ -178,15 +183,19 @@
 		transform: scaleX(1); transform-origin: left;
 	}
 
+	/* "likes ▾" is ONE unit: label + caret sit flush, and the children
+	   dropdown hangs directly beneath the unit (anchored in toggleLikes),
+	   so the hierarchy reads parent-over-children, never "arrow on the side". */
 	.shell-nav-group {
-		display: inline-flex; align-items: center; gap: 1px; flex-shrink: 0;
+		display: inline-flex; align-items: center; gap: 0; flex-shrink: 0;
 	}
+	.shell-nav-group .shell-nav-link { padding-right: 1px; }
 	.shell-nav-caret {
 		display: flex; align-items: center; justify-content: center;
 		background: transparent; border: none; cursor: pointer;
 		font-family: var(--font-mono); font-size: var(--font-size-2xs);
 		line-height: 1; color: var(--color-text-subtle);
-		padding: var(--space-2xs); flex-shrink: 0;
+		padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) 0; flex-shrink: 0;
 		transition: transform 120ms linear, color 80ms linear;
 	}
 	.shell-nav-caret:hover { color: var(--color-text); }
@@ -200,6 +209,12 @@
 		box-shadow: var(--shadow-md); gap: 1px; min-width: 120px;
 	}
 	.shell-likes-drop .active { color: var(--color-highlight); }
+	/* Child entries carry a hanging-indent tick so they read as children
+	   OF likes, not as adjacent top-level pages. */
+	.shell-likes-drop .shell-social-link::before {
+		content: '└ ';
+		color: var(--color-text-subtle);
+	}
 
 	.shell-social-toggle {
 		display: flex; align-items: center; justify-content: center;

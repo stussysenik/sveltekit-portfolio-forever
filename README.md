@@ -40,3 +40,33 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## AI pair programming with aider
+
+This repo is configured for [aider](https://aider.chat) running Claude, via `.aider.conf.yml` (model `claude-sonnet-4-6`, diff edit format, auto-commits off, watch mode on).
+
+### One-time setup
+
+Install aider as a global [uv](https://docs.astral.sh/uv/) tool — don't use `uv init` (that scaffolds a Python project inside the repo):
+
+```sh
+uv tool install --force --python python3.12 aider-chat@latest
+```
+
+Aider calls the Anthropic API directly (it can't use a Claude Code subscription), so create a key at [console.anthropic.com](https://console.anthropic.com) and put it in a `.env` file at the repo root (gitignored; aider auto-loads it):
+
+```sh
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+### Usage
+
+From the VS Code integrated terminal, run aider with whatever file you're working on, e.g. the /now page:
+
+```sh
+aider src/routes/now/+page.md
+```
+
+Then chat your edits. Watch mode is enabled, so in code files (`.svelte`, `.ts`) you can instead leave a comment ending in `AI!` — e.g. `// center this vertically AI!` — save, and aider acts on it while you stay in the editor. For markdown pages, use the chat.
+
+Aider does not auto-commit (`auto-commits: false`): review its edits and commit yourself.

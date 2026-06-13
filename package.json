@@ -37,8 +37,8 @@
 		"@xstate/svelte": "^5.0.0",
 		"gsap": "^3.15.0",
 		"katex": "^0.16.45",
-		"rehype-katex": "6.0.2",
-		"remark-math": "5.1.1",
+		"rehype-katex": "6",
+		"remark-math": "3",
 		"shiki": "^4.0.2",
 		"xstate": "^5.30.0"
 	}

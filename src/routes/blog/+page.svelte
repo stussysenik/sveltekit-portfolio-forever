@@ -4,42 +4,30 @@
 
 	let { data }: { data: PageData } = $props();
 
-	let sortedNotes = $derived(
-		[...(data.posts || [])].sort(
-			(a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-		)
-	);
+	// Already merged (Sanity + markdown) and date-sorted by the server load —
+	// every card here renders from the same BlogPostMeta shape regardless of source.
+	let notes = $derived(data.posts || []);
 
 	let allTags = $derived(
-		Array.from(new Set(sortedNotes.flatMap(note => note.tags || []))).sort()
+		Array.from(new Set(notes.flatMap((note) => note.tags || []))).sort()
 	);
 
 	let activeTag = $state<string | null>(null);
 
-	function toggleTag(tag: string) { activeTag = activeTag === tag ? null : tag; }
+	function toggleTag(tag: string) {
+		activeTag = activeTag === tag ? null : tag;
+	}
 
 	let filteredNotes = $derived(
-		activeTag
-			? sortedNotes.filter(note => (note.tags || []).includes(activeTag!))
-			: sortedNotes
+		activeTag ? notes.filter((note) => (note.tags || []).includes(activeTag!)) : notes
 	);
 
 	function formatDate(dateStr: string): string {
 		return new Date(dateStr).toLocaleDateString('en-US', {
-			year: 'numeric', month: 'short', day: 'numeric',
+			year: 'numeric',
+			month: 'short',
+			day: 'numeric',
 		});
-	}
-
-	function estimateReadTime(body: unknown): number {
-		if (!body || !Array.isArray(body)) return 1;
-		let words = 0;
-		for (const block of body) {
-			if (block._type !== 'block' || !block.children) continue;
-			for (const child of block.children) {
-				if (typeof child.text === 'string') words += child.text.split(/\s+/).length;
-			}
-		}
-		return Math.max(1, Math.ceil(words / 200));
 	}
 </script>
 
@@ -58,7 +46,7 @@
 			<span class="blog-source-link">
 				Powered by
 				<a href="https://github.com/stussysenik/portfolio-forever" target="_blank" rel="noopener noreferrer" class="blog-source-a">
-					Sanity CMS &rarr;
+					Sanity CMS + Markdown &rarr;
 				</a>
 			</span>
 		</div>
@@ -76,7 +64,7 @@
 	<div class="blog-list">
 		{#each filteredNotes as note}
 			<article class="blog-card">
-				<a href={`/blog/${note.slug.current}`} class="blog-card-link">
+				<a href={`/blog/${note.slug}`} class="blog-card-link">
 					<div class="blog-card-body">
 						<h2 class="blog-card-title">{note.title}</h2>
 						{#if note.excerpt}
@@ -87,9 +75,7 @@
 						<time class="blog-card-date" datetime={note.publishedAt}>
 							{formatDate(note.publishedAt)}
 						</time>
-						{#if note.body}
-							<span class="blog-card-read">{estimateReadTime(note.body)} min read</span>
-						{/if}
+						<span class="blog-card-read">{note.readTime} min read</span>
 						{#if note.tags && note.tags.length > 0}
 							<div class="blog-card-tags">
 								{#each note.tags.slice(0, 3) as tag}
@@ -251,7 +237,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-3xs);
 		color: var(--color-accent);
-		background: oklch(0.932 0.042 264);
+		background: var(--color-accent-subtle);
 		padding: 1px 6px;
 		border-radius: 2px;
 	}

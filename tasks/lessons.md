@@ -1,5 +1,24 @@
 # Lessons
 
+## 2026-06-13 — One asked-for change ≠ a license to restyle the element
+
+**Mistake:** Asked to make the available dot pulse, I also wrapped the status in a green pill
+chip (border + background + green label). The user: "the available should have had no like extra
+thing just the dot be pulsing was good you added two frontend changes i wanted one."
+
+**Rule:** When the user asks for one visual change, ship exactly that one change. Adjacent
+"improvements" to the same element are scope creep — propose them in the summary instead of
+shipping them. If a redesign feels warranted, ask first (ASCII mockup), don't bundle.
+
+## 2026-06-13 — mdsvex bundles its own old remark: pick plugin versions empirically
+
+**Finding:** remark-math@5/6 and rehype-katex@7 are silent no-ops with mdsvex@0.12.7 — it
+bundles a pre-13 (tokenizer-era) remark, so micromark-based plugins never run. Working pair:
+**remark-math@3 + rehype-katex@6**. Diagnose with a 10-line `compile()` repro script
+(`bunx vite-node`), not full site builds — a no-op plugin produces no error, just untransformed
+`$...$` reaching the Svelte parser, which then fails on `{` braces with a misleading
+js_parse_error pointing at the .md file.
+
 ## 2026-06-09 — A cookie-based session breaks inside a cross-origin iframe (3rd-party cookies)
 
 **Mistake:** The BYOA `/guest` demo embedded on `stussysenik.com/works` showed a login wall, not

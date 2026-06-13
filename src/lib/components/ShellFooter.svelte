@@ -80,8 +80,14 @@
 		white-space: nowrap;
 	}
 
+	/* The divider is a designed unit, not typographic debris: a true middot
+	   bullet, optically sized and weighted so it reads as deliberate
+	   punctuation between footer segments. */
 	.divider {
-		color: var(--color-text-subtle);
+		color: var(--color-text-muted);
+		font-size: 1.15em;
+		line-height: 1;
+		font-weight: 700;
 		user-select: none;
 	}
 
@@ -122,19 +128,20 @@
 		gap: var(--space-xs);
 		white-space: nowrap;
 	}
+	/* Radar-ping dot: the ring expands while fading (box-shadow spread →
+	   transparent) — GPU-friendly and far more legible than a 3px shimmer. */
 	.dot {
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-success);
-		box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 60%, transparent);
-		animation: pulse 2.4s ease-in-out infinite;
+		animation: ping 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 	}
 	.status-label { color: var(--color-text-muted); }
 
-	@keyframes pulse {
-		0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 55%, transparent); }
-		50% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-success) 0%, transparent); }
+	@keyframes ping {
+		0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 70%, transparent); }
+		70%, 100% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-success) 0%, transparent); }
 	}
 
 	/* Mobile: shed the attribution, keep route + controls so nothing overlaps */
