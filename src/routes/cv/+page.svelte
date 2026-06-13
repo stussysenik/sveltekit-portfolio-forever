@@ -22,7 +22,8 @@
 <div class="flex flex-col gap-2xl">
 	<header class="flex flex-col gap-sm">
 		<h1 class={heading({ level: 'page' })}>{cvData.name}</h1>
-		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} max-w-prose`}>{cvData.summary}</p>
+		<!-- Same line the home CV section shows — the two stay in sync via cvData. -->
+		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} max-w-prose`}>{cvData.summary ?? cvData.jobTitle}</p>
 	</header>
 
 	<section>

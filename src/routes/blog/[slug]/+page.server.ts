@@ -13,7 +13,7 @@ import type { SanityPost } from '$lib/sanity/types';
 import { client } from '$lib/sanity/client';
 import { postBySlugQuery } from '$lib/sanity/queries';
 import { markdownPostMeta } from '$lib/posts/meta';
-import { adjacentPosts } from '$lib/posts/feed.server';
+import { adjacentPosts, DRAFT_SLUGS } from '$lib/posts/feed.server';
 import { renderSanityMath } from '$lib/sanity/math.server';
 import type { BlogPostMeta } from '$lib/posts/types';
 
@@ -23,6 +23,10 @@ export async function load({ params }): Promise<{
 	newer: BlogPostMeta | null;
 	older: BlogPostMeta | null;
 }> {
+	// Drafts are absent from the feed, but guard direct hits too so a draft
+	// URL can never render under any adapter — same 404 as an unknown slug.
+	if (DRAFT_SLUGS.has(params.slug)) error(404, 'Post not found');
+
 	const { newer, older } = await adjacentPosts(params.slug);
 
 	const markdownMeta = markdownPostMeta(params.slug);

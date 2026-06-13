@@ -4,31 +4,27 @@ title: Now
 description: What I'm focused on right now
 ---
 
+<script>
+  import { nowLine } from '$lib/data/now';
+</script>
+
 <svelte:head>
 
 <title>Now — Stüssy Senik</title>
 <meta name="description" content="What I'm focused on right now" />
 </svelte:head>
 
-Applying to Windmill:
-- building context graphs for HR mainly gathering data from Slack interfaces
-- how we could implement something useful pick out some actual diamonds
-- 
+{nowLine}
 
-Ramp is about provisioning, Notion
+<!--
+Longer-form /now content goes here when it's ready — drafted locally in
+drafts/ (gitignored). Until then the page carries only the one-liner above,
+which is shared with the home page and the terminal via $lib/data/now.
 
-Okay so what are the goals? Well you need to 
+# Get to know me in 10 minutes
 
-# This is a test of my website
-
-Oh wow, this is quite awesome the fact that it gets to stay frontend/backend and such
-
-<!--Currently fixing this portfolio.-->
-<!--# Get to know me in 10 decoration-dotte-->
-
-<!--# Get to know me in 10 minutes-->
-
-<!--# Get to know me in 3 sentences-->
+# Get to know me in 3 sentences
+-->
 
 <div class="text-xs text-text-muted font-mono mt-8">
   (This is a <a href="https://nownownow.com/about" class="underline decoration-dotted">/now page</a>)

@@ -13,6 +13,14 @@ import { postsQuery } from '$lib/sanity/queries';
 import { markdownPostMetas } from '$lib/posts/meta';
 import { type BlogPostMeta, wordsToReadTime } from '$lib/posts/types';
 
+/**
+ * Drafts kept OUT of production. These posts stay in the Sanity Studio as
+ * working drafts but never reach the prerendered site — remove a slug here
+ * when its content is ready to publish. (Local markdown drafts have a
+ * different home: the gitignored drafts/ folder at the repo root.)
+ */
+export const DRAFT_SLUGS = new Set(['hello-world', 'interface-design-essays']);
+
 export async function mergedFeed(): Promise<BlogPostMeta[]> {
 	const sanityPosts: (SanityPost & { words?: number })[] = await client.fetch(postsQuery);
 
@@ -31,9 +39,9 @@ export async function mergedFeed(): Promise<BlogPostMeta[]> {
 	// Markdown wins slug collisions — a repo post can deliberately override
 	// a CMS draft of the same slug without deleting it in the Studio.
 	const markdownSlugs = new Set(markdown.map((post) => post.slug));
-	return [...markdown, ...sanity.filter((post) => !markdownSlugs.has(post.slug))].sort(
-		(a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-	);
+	return [...markdown, ...sanity.filter((post) => !markdownSlugs.has(post.slug))]
+		.filter((post) => !DRAFT_SLUGS.has(post.slug))
+		.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 }
 
 /** Adjacent posts in feed order — `newer` and `older` neighbors of a slug. */

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { sortedWorks, profile, formatDate, getHighlight } from '$lib/data/content';
 	import { cvData } from '$lib/data/cv';
+	import { nowLine } from '$lib/data/now';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
 	import CoverGrid from '$lib/components/library/CoverGrid.svelte';
@@ -11,7 +12,6 @@
 	const photoSeries = ['STREET PHOTOGRAPHY', 'Magazine Studies'];
 	// Cover strips share the /books data — one library, two densities.
 	const bookStrip = allBooks.slice(0, 6);
-	const nowTeaser = 'Currently rebuilding this portfolio.';
 </script>
 
 <svelte:head>
@@ -68,8 +68,11 @@
 	<!-- PROCESS -->
 	<section id="process" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
-		<p class={`${text({ size: 'sm', family: 'mono', color: 'muted' })} mb-md`}>REMIX, RE-THINK RE:IMAGINE</p>
-		<ProcessCycle compact />
+		<!-- Centered on both axes: the cycle reads as an emblem, not a paragraph. -->
+		<div class="flex flex-col items-center justify-center gap-md py-lg">
+			<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>REMIX, RE-THINK RE:IMAGINE</p>
+			<ProcessCycle compact />
+		</div>
 	</section>
 
 	<!-- LIKES (parent) — photos + books nest underneath -->
@@ -108,7 +111,7 @@
 	<!-- NOW -->
 	<section id="now" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/now', 'NOW')}
-		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{nowTeaser}</p>
+		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{nowLine}</p>
 	</section>
 
 	<!-- CV -->

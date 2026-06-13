@@ -27,14 +27,16 @@ export interface PersonSchema {
   "@type": string;
   name: string;
   jobTitle: string;
-  knowsAbout: { name: string; proficiency: number }[];
+  // Optional sections: currently commented out in cvData while the public
+  // CV is pared down — pages must render cleanly without them.
+  knowsAbout?: { name: string; proficiency: number }[];
   url: string;
   sameAs: string[];
   workExperience: CVEntry[];
   education: CVEntry[];
-  awards: CVEntry[];
-  languages: Language[];
-  summary: string;
+  awards?: CVEntry[];
+  languages?: Language[];
+  summary?: string;
 }
 
 export const cvData: PersonSchema = {
