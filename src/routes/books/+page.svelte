@@ -1,7 +1,7 @@
 <script lang="ts">
     import { profile } from "$lib/data/content";
     import { heading, label } from "$lib/styles/typography";
-    import { bookshelf, films } from "$lib/data/library";
+    import { bookshelf } from "$lib/data/library";
     import CoverGrid from "$lib/components/library/CoverGrid.svelte";
 </script>
 
@@ -27,19 +27,6 @@
                 >
                     {shelf.label}
                 </h2>
-                <CoverGrid items={shelf.items} />
-            </section>
-        {/each}
-
-        <!-- Appended: what gets watched, same shelf grammar as what gets read. -->
-        {#each films as shelf (shelf.label)}
-            <section id="films">
-                <div
-                    class="flex items-baseline gap-sm mb-md pb-2xs border-b border-color-subtle"
-                >
-                    <span class="text-accent text-sm">◆</span>
-                    <h2 class={heading({ level: "section" })}>{shelf.label}</h2>
-                </div>
                 <CoverGrid items={shelf.items} />
             </section>
         {/each}

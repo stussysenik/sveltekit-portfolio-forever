@@ -5,6 +5,7 @@ excerpt: This post is a plain .md file compiled at build time — yet it's style
 tags:
   - meta
   - sveltekit
+draft: true
 ---
 
 This post doesn't live in Sanity. It's a markdown file at

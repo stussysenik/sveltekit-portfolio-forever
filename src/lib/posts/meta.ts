@@ -49,6 +49,7 @@ export function markdownPostMetas(): BlogPostMeta[] {
 		tags: meta.tags,
 		readTime: wordsToReadTime(countWords(rawSources[path] ?? '')),
 		source: 'markdown' as const,
+		draft: meta.draft ?? false,
 	}));
 }
 

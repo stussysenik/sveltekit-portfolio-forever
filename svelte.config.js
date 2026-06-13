@@ -28,9 +28,29 @@ const config = {
 	kit: {
 		adapter: adapter(),
 		prerender: {
+			// /blog/[slug] is data-driven (Sanity CMS + local markdown). A build
+			// with no CMS data and no publishable markdown yields an empty feed,
+			// so the crawler legitimately never reaches it — that's not a failure.
+			// Any OTHER unseen prerenderable route still hard-fails (real bug).
+			handleUnseenRoutes: ({ routes }) => {
+				const unexpected = routes.filter((id) => id !== '/blog/[slug]');
+				if (unexpected.length) {
+					throw new Error(
+						`Unseen prerenderable routes: ${unexpected.join(', ')}`
+					);
+				}
+				console.warn('No publishable blog posts found — skipping /blog/[slug] prerender.');
+			},
 			handleHttpError: ({ path, referrer, message }) => {
 				if (path.startsWith('/labs/') || path === '/feed.xml' || path === '/feed.json') {
 					console.warn(`Ignoring missing route: ${path}`);
+					return;
+				}
+				// A missing cover is by design non-fatal: CoverGrid renders a
+				// typographic spine for any item whose art hasn't been fetched
+				// (see src/lib/data/library.ts). Don't fail the build over it.
+				if (path.startsWith('/covers/')) {
+					console.warn(`Missing cover (renders as spine): ${path}`);
 					return;
 				}
 				throw new Error(message);

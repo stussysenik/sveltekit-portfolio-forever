@@ -2,6 +2,7 @@
 	import { profile } from '$lib/data/content';
 	import { heading, text } from '$lib/styles/typography';
 	import LikesGrid from '$lib/components/likes/LikesGrid.svelte';
+	import LikesCollections from '$lib/components/likes/LikesCollections.svelte';
 	import type { LikesData } from '$lib/arena/types';
 
 	let { data }: { data: LikesData } = $props();
@@ -96,6 +97,10 @@
 			</p>
 		{/if}
 	</header>
+
+	<!-- The curated collections under "likes" — same component as the home
+	     preview, so the hub and its teaser can't drift apart. -->
+	<LikesCollections />
 
 	{#if blocks.length}
 		<LikesGrid {blocks} />

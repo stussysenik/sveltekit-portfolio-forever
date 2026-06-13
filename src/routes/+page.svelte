@@ -4,14 +4,19 @@
 	import { nowLine } from '$lib/data/now';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
-	import CoverGrid from '$lib/components/library/CoverGrid.svelte';
-	import { allBooks, allFilms } from '$lib/data/library';
+	import PhotoGrid from '$lib/components/photos/PhotoGrid.svelte';
+	import { photos } from '$lib/data/photos';
 	import { heading, text, label } from '$lib/styles/typography';
 
-	// Compact previews for sections whose full data lives in their own routes.
-	const photoSeries = ['STREET PHOTOGRAPHY', 'Magazine Studies'];
-	// Cover strips share the /books data — one library, two densities.
-	const bookStrip = allBooks.slice(0, 6);
+	// Same formatter the /cv page uses, so the home CV section and the full CV
+	// render education identically — one shape, two surfaces.
+	function formatDateRange(start: string, end?: string): string {
+		const startStr = new Date(start).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+		if (!end) return startStr;
+		if (end === 'present') return `${startStr} → present`;
+		const endStr = new Date(end).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+		return `${startStr} → ${endStr}`;
+	}
 </script>
 
 <svelte:head>
@@ -44,6 +49,10 @@
 	</div>
 {/snippet}
 
+<!-- The feed is a flat list of peer sections. Each is one self-contained block
+     with the same header treatment — no nesting, no section-inside-a-section.
+     The parent→children hierarchy (likes → photos/videos/…) lives in the nav
+     dropdown, so it's expressed in exactly one place. -->
 <div class="flex flex-col">
 	<!-- WORKS -->
 	<section id="works" class="mb-section-gap scroll-mt-xl">
@@ -65,47 +74,22 @@
 		</ul>
 	</section>
 
-	<!-- PROCESS -->
+	<!-- PROCESS — the central philosophy of the piece. Given room to read as an
+	     emblem: large, centered, the visual anchor of the whole feed. -->
 	<section id="process" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
-		<!-- Centered on both axes: the cycle reads as an emblem, not a paragraph. -->
-		<div class="flex flex-col items-center justify-center gap-md py-lg">
+		<div class="process-stage flex flex-col items-center justify-center gap-lg">
 			<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>REMIX, RE-THINK RE:IMAGINE</p>
-			<ProcessCycle compact />
+			<ProcessCycle />
 		</div>
 	</section>
 
-	<!-- LIKES (parent) — photos + books nest underneath -->
-	<section id="likes" class="mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/likes', 'LIKES')}
-		<div class="flex items-baseline gap-sm flex-wrap mb-md">
-			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>film</span>
-		</div>
-		<a href="/books#films" class="block no-underline max-w-[10rem]">
-			<CoverGrid items={allFilms} size="sm" />
+	<!-- PHOTOS — a teaser strip into the full visual log at /likes/photos. -->
+	<section id="photos" class="mb-section-gap scroll-mt-xl">
+		{@render sectionHead('/likes/photos', 'PHOTOS', photos.length)}
+		<a href="/likes/photos" class="block no-underline">
+			<PhotoGrid items={photos} size="sm" />
 		</a>
-
-		<!-- photos + books nested under likes — each gets a quiet, instant hover
-		     tint (GPU-composited opacity on a pseudo-element, no JS, no layout). -->
-		<div class="likes-nest flex flex-col gap-xl mt-xl pl-md border-l border-border">
-			<!-- PHOTOS -->
-			<div id="photos" class="likes-nest__item scroll-mt-xl">
-				{@render sectionHead('/photography', 'PHOTOS')}
-				<ul class="flex flex-wrap gap-sm">
-					{#each photoSeries as s}
-						<li class="font-mono text-xs text-muted border border-border rounded-sm px-sm py-2xs">{s}</li>
-					{/each}
-				</ul>
-			</div>
-
-			<!-- BOOKS -->
-			<div id="books" class="likes-nest__item scroll-mt-xl">
-				{@render sectionHead('/books', 'BOOKS')}
-				<a href="/books" class="block no-underline">
-					<CoverGrid items={bookStrip} size="sm" />
-				</a>
-			</div>
-		</div>
 	</section>
 
 	<!-- NOW -->
@@ -114,13 +98,30 @@
 		<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>{nowLine}</p>
 	</section>
 
-	<!-- CV -->
+	<!-- CV — mirrors the /cv page: name, one-line summary, then the same
+	     education list rendered through the same formatter. -->
 	<section id="cv" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/cv', 'CV')}
-		<div class="flex flex-col gap-xs">
-			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{cvData.name}</span>
-			<span class={label({ size: 'xs', color: 'subtle' })}>{cvData.jobTitle}</span>
-			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>education ({cvData.education.length})</span>
+		<div class="flex flex-col gap-lg">
+			<div class="flex flex-col gap-xs">
+				<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{cvData.name}</span>
+				<span class={`${label({ size: 'xs', color: 'subtle' })}`}>{cvData.summary ?? cvData.jobTitle}</span>
+			</div>
+
+			<div class="flex flex-col gap-md">
+				<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>education ({cvData.education.length})</span>
+				{#each cvData.education as entry (entry.id)}
+					<div class="flex flex-col gap-3xs">
+						<div class="flex items-baseline justify-between gap-sm">
+							<span class={text({ size: 'sm', weight: 'medium' })}>{entry.title}</span>
+							<span class={`${label({ size: '2xs', color: 'subtle' })} whitespace-nowrap`}>{formatDateRange(entry.startDate, entry.endDate)}</span>
+						</div>
+						{#if entry.organization}
+							<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
+						{/if}
+					</div>
+				{/each}
+			</div>
 		</div>
 	</section>
 </div>
@@ -170,6 +171,12 @@
 		}
 	}
 
+	/* The process emblem gets vertical breathing room so it reads as the piece's
+	   centerpiece rather than another list item. */
+	.process-stage {
+		padding: var(--space-xl) 0;
+	}
+
 	.works-row {
 		display: flex; align-items: center; gap: var(--space-md);
 		padding: var(--space-sm) 0;
@@ -213,37 +220,5 @@
 	li[data-highlight="9"] .works-title,
 	li[data-highlight="9"] .works-link {
 		color: var(--color-highlight-ink-inverse) !important;
-	}
-
-	/* Nested LIKES children get a quiet "you are here" hover tint. It's a
-	   pseudo-element behind the text whose opacity fades in — opacity is
-	   GPU-composited, so there's no layout or paint cost per frame and it stays
-	   crisp. Fast (140ms ease-out) and faint: a hint, not a panel. */
-	.likes-nest__item {
-		position: relative;
-	}
-	.likes-nest__item::before {
-		content: '';
-		position: absolute;
-		inset: -0.5rem -0.75rem;
-		z-index: -1;
-		border-radius: var(--radius-md, 8px);
-		background: var(--color-accent-subtle);
-		opacity: 0;
-		transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
-	}
-	/* Gate hover behind a real pointer so taps on touch don't latch the tint. */
-	@media (hover: hover) and (pointer: fine) {
-		.likes-nest__item:hover::before {
-			opacity: 0.55;
-		}
-	}
-	.likes-nest__item:focus-within::before {
-		opacity: 0.55;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.likes-nest__item::before {
-			transition-duration: 80ms;
-		}
 	}
 </style>

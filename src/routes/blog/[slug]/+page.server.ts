@@ -13,7 +13,7 @@ import type { SanityPost } from '$lib/sanity/types';
 import { client } from '$lib/sanity/client';
 import { postBySlugQuery } from '$lib/sanity/queries';
 import { markdownPostMeta } from '$lib/posts/meta';
-import { adjacentPosts, DRAFT_SLUGS } from '$lib/posts/feed.server';
+import { mergedFeed, adjacentPosts } from '$lib/posts/feed.server';
 import { renderSanityMath } from '$lib/sanity/math.server';
 import type { BlogPostMeta } from '$lib/posts/types';
 
@@ -23,9 +23,11 @@ export async function load({ params }): Promise<{
 	newer: BlogPostMeta | null;
 	older: BlogPostMeta | null;
 }> {
-	// Drafts are absent from the feed, but guard direct hits too so a draft
-	// URL can never render under any adapter — same 404 as an unknown slug.
-	if (DRAFT_SLUGS.has(params.slug)) error(404, 'Post not found');
+	// Single source of truth for visibility: a post is reachable here ONLY if
+	// it survives the same publish gate as the index feed. Drafts, future-dated,
+	// and denylisted slugs all 404 — no separate rule to drift out of sync.
+	const feed = await mergedFeed();
+	if (!feed.some((post) => post.slug === params.slug)) error(404, 'Post not found');
 
 	const { newer, older } = await adjacentPosts(params.slug);
 

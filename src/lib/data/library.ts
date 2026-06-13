@@ -45,7 +45,6 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'Thinking Fast and Slow',
 				by: 'Daniel Kahneman',
-				note: '1st principle thinking',
 				isbn: '9780374275631'
 			}
 		]
@@ -56,19 +55,16 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'Structure and Interpretation of Computer Programs',
 				by: 'Abelson & Sussman',
-				note: 'the ur-text',
 				isbn: '9780262011532'
 			},
 			{
 				title: 'The Elements of Computing Systems',
 				by: 'Nisan & Schocken',
-				note: 'NAND to Tetris',
 				isbn: '9780262640688'
 			},
 			{
 				title: 'A Philosophy of Software Design',
 				by: 'John Ousterhout',
-				note: 'complexity as enemy',
 				isbn: '9781732102200'
 			}
 		]
@@ -79,19 +75,16 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'The Design of Everyday Things',
 				by: 'Don Norman',
-				note: 'affordances',
 				isbn: '9780465050659'
 			},
 			{
 				title: 'Design as Art',
 				by: 'Bruno Munari',
-				note: 'function becomes form',
 				isbn: '9780141035819'
 			},
 			{
 				title: 'Speculative Everything',
 				by: 'Dunne & Raby',
-				note: 'design as critique',
 				isbn: '9780262019842'
 			}
 		]
@@ -102,19 +95,16 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'Pale Fire',
 				by: 'Vladimir Nabokov',
-				note: 'the unreliable poem',
 				isbn: '9780679723424'
 			},
 			{
 				title: 'House of Leaves',
 				by: 'Mark Z. Danielewski',
-				note: 'typography as architecture',
 				isbn: '9780375703768'
 			},
 			{
 				title: 'The Poetics of Space',
 				by: 'Gaston Bachelard',
-				note: 'the intimate immensity',
 				isbn: '9780143107521'
 			}
 		]
@@ -125,19 +115,16 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'Neuromancer',
 				by: 'William Gibson',
-				note: 'the sky above the port',
 				isbn: '9780441569595'
 			},
 			{
 				title: 'Blindsight',
 				by: 'Peter Watts',
-				note: 'consciousness is a bug',
 				isbn: '9780765312181'
 			},
 			{
 				title: 'The Three-Body Problem',
 				by: 'Liu Cixin',
-				note: 'cosmic sociology',
 				isbn: '9780765382030'
 			}
 		]
@@ -148,19 +135,16 @@ export const bookshelf: Shelf[] = [
 			{
 				title: 'Real-Time Rendering',
 				by: 'Akenine-Möller et al.',
-				note: 'the graphics bible',
 				isbn: '9781138627000'
 			},
 			{
 				title: 'Physically Based Rendering',
 				by: 'Pharr, Jakob, Humphreys',
-				note: 'from theory to implementation',
 				isbn: '9780128006450'
 			},
 			{
 				title: 'GPU Gems (I-III)',
 				by: 'NVIDIA / various',
-				note: 'the shader canon',
 				isbn: '9780321228321'
 			}
 		]
@@ -174,8 +158,41 @@ export const films: Shelf[] = [
 			{
 				title: 'Eternal Sunshine of the Spotless Mind',
 				by: 'Michel Gondry',
-				year: 2004,
-				note: 'memory as medium'
+				year: 2004
+			},
+			{
+				title: '12 Angry Men',
+				by: 'Sidney Lumet',
+				year: 1957
+			},
+			{
+				title: 'The Batman',
+				by: 'Matt Reeves',
+				year: 2022,
+				search: 'The Batman'
+			},
+			{
+				title: 'Spider-Man: Into the Spider-Verse',
+				by: 'Persichetti, Ramsey & Rothman',
+				year: 2018
+			},
+			{
+				title: 'Cyberpunk: Edgerunners',
+				by: 'Hiroyuki Imaishi',
+				year: 2022,
+				search: 'Cyberpunk Edgerunners'
+			},
+			{
+				title: 'Neon Genesis Evangelion',
+				by: 'Hideaki Anno',
+				year: 1995,
+				search: 'Neon Genesis Evangelion'
+			},
+			{
+				title: 'Euphoria',
+				by: 'Sam Levinson',
+				year: 2019,
+				search: 'Euphoria HBO'
 			}
 		]
 	}

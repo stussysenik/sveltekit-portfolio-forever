@@ -91,15 +91,17 @@
         width: 100%;
         padding: var(--space-2xl, 4rem) var(--space-md, 1rem);
     }
-    /* Inline teaser variant: tighter footprint, left-aligned to the section */
+    /* Inline teaser variant: tighter footprint, centered on every screen */
     .process-cycle.compact {
-        justify-content: flex-start;
+        justify-content: center;
         padding: var(--space-md, 1rem) 0;
     }
 
     .process-svg {
         width: 100%;
-        max-width: 400px;
+        /* The full /process treatment AND the home centerpiece: large enough to
+           read as the emblem it is, not a footnote diagram. */
+        max-width: 480px;
         height: auto;
         color: var(--color-text, currentColor);
     }

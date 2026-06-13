@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { siteConfig, socialLinks } from '$lib/data/content';
 	import { layoutConfig } from '$lib/data/layout-config';
+	import { likesCollections } from '$lib/data/likes';
 
 	let { currentPath = '' } = $props();
 
@@ -10,8 +11,10 @@
 		children?: { href: string; label: string }[];
 	}
 
-	// photos + books are grouped under likes (intended IA). /gifts is hidden
-	// from the nav by default (layoutConfig.showGifts) — route still resolves.
+	// The likes children come from likesCollections — the SAME source the
+	// /likes hub and the home #likes section render from — so the dropdown can
+	// never list a different set than the page. /gifts is hidden from the nav
+	// by default (layoutConfig.showGifts); the route still resolves.
 	const nav: NavItem[] = [
 		{ href: '/process', label: 'process' },
 		{ href: '/works', label: 'works' },
@@ -20,10 +23,7 @@
 		{
 			href: '/likes',
 			label: 'likes',
-			children: [
-				{ href: '/photography', label: 'photos' },
-				{ href: '/books', label: 'books' }
-			]
+			children: likesCollections.map((c) => ({ href: c.href, label: c.label.toLowerCase() }))
 		},
 		{ href: '/now', label: 'now' },
 		{ href: '/cv', label: 'cv' },
