@@ -95,7 +95,7 @@ export const works: Work[] = [
 	{
 		slug: 'ipod-emulator',
 		title: 'iPod emulator',
-		url: 'https://ipod-music.vercel.app',
+		url: 'https://ipod-music.vercel.app/3d',
 		category: 'tool',
 		embed: 'iframe',
 		statement:

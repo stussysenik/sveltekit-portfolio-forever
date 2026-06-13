@@ -338,7 +338,7 @@ export const works: Entry[] = [
     links: [
       {
         label: "link",
-        url: "https://ipod-music.vercel.app",
+        url: "https://ipod-music.vercel.app/3d",
       },
     ],
     featured: "cloud",
