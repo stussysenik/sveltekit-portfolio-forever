@@ -3,12 +3,14 @@
 	import { cvData } from '$lib/data/cv';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
+	import CoverGrid from '$lib/components/library/CoverGrid.svelte';
+	import { allBooks, allFilms } from '$lib/data/library';
 	import { heading, text, label } from '$lib/styles/typography';
 
 	// Compact previews for sections whose full data lives in their own routes.
 	const photoSeries = ['STREET PHOTOGRAPHY', 'Magazine Studies'];
-	const bookPick = { title: 'Thinking Fast and Slow', author: 'Daniel Kahneman', note: '1st principle thinking' };
-	const likePick = { title: 'Eternal Sunshine of the Spotless Mind', meta: 'film' };
+	// Cover strips share the /books data — one library, two densities.
+	const bookStrip = allBooks.slice(0, 6);
 	const nowTeaser = 'Currently rebuilding this portfolio.';
 </script>
 
@@ -73,10 +75,12 @@
 	<!-- LIKES (parent) — photos + books nest underneath -->
 	<section id="likes" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/likes', 'LIKES')}
-		<div class="flex items-baseline gap-sm flex-wrap">
-			<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{likePick.title}</span>
-			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{likePick.meta}</span>
+		<div class="flex items-baseline gap-sm flex-wrap mb-md">
+			<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>film</span>
 		</div>
+		<a href="/books#films" class="block no-underline max-w-[10rem]">
+			<CoverGrid items={allFilms} size="sm" />
+		</a>
 
 		<!-- photos + books nested under likes — each gets a quiet, instant hover
 		     tint (GPU-composited opacity on a pseudo-element, no JS, no layout). -->
@@ -94,11 +98,9 @@
 			<!-- BOOKS -->
 			<div id="books" class="likes-nest__item scroll-mt-xl">
 				{@render sectionHead('/books', 'BOOKS')}
-				<div class="flex items-baseline gap-sm flex-wrap">
-					<span class={text({ size: 'sm', weight: 'medium', color: 'text' })}>{bookPick.title}</span>
-					<span class={label({ size: 'xs', color: 'subtle' })}>{bookPick.author}</span>
-					<span class={`${label({ size: '2xs', color: 'subtle' })} lowercase`}>{bookPick.note}</span>
-				</div>
+				<a href="/books" class="block no-underline">
+					<CoverGrid items={bookStrip} size="sm" />
+				</a>
 			</div>
 		</div>
 	</section>
