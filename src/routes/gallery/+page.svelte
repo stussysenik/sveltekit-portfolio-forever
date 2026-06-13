@@ -115,9 +115,14 @@
 		background: transparent;
 		color: var(--color-text-muted);
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			color var(--duration-fast) var(--easing),
+			border-color var(--duration-fast) var(--easing),
+			background-color var(--duration-fast) var(--easing),
+			transform var(--duration-fast) var(--easing-out);
 	}
 	.filter-btn:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.filter-btn:active { transform: scale(0.96); }
 	.filter-btn-active {
 		background: var(--color-accent);
 		color: white;

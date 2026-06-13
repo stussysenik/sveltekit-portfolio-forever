@@ -83,7 +83,9 @@
 		padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-xs);
 		font-size: var(--font-size-2xs);
 		color: var(--color-text-muted); cursor: pointer;
-		transition: all 100ms linear;
+		transition:
+			color var(--duration-fast) var(--easing),
+			background-color var(--duration-fast) var(--easing);
 	}
 	.switcher-item:hover { background: var(--color-bg-alt); }
 	.switcher-item.active { color: var(--color-text); font-weight: 600; }

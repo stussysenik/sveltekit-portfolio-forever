@@ -86,7 +86,10 @@
 		appearance: none; -webkit-appearance: none;
 		width: 14px; height: 14px; border: 1px solid var(--border-color-strong);
 		border-radius: 2px; cursor: pointer; flex-shrink: 0;
-		background: transparent; transition: all var(--duration-fast) var(--easing);
+		background: transparent;
+		transition:
+			background-color var(--duration-fast) var(--easing),
+			border-color var(--duration-fast) var(--easing);
 	}
 	.admin-check:checked {
 		background: var(--color-highlight); border-color: var(--color-highlight);

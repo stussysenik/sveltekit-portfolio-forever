@@ -119,7 +119,10 @@
 		color: var(--color-text-secondary);
 		border: 1px solid var(--border-color);
 		border-radius: var(--radius-xs);
-		transition: all 120ms linear;
+		transition:
+			color var(--duration-fast) var(--easing),
+			border-color var(--duration-fast) var(--easing),
+			background-color var(--duration-fast) var(--easing);
 	}
 
 	.status {

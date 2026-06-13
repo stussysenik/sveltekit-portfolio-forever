@@ -475,12 +475,16 @@
 		padding: 2px 10px;
 		text-decoration: none;
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			color var(--duration-fast) var(--easing),
+			border-color var(--duration-fast) var(--easing),
+			transform var(--duration-fast) var(--easing-out);
 	}
 	.post-share-btn:hover {
 		border-color: var(--color-accent);
 		color: var(--color-accent);
 	}
+	.post-share-btn:active { transform: scale(0.96); }
 
 	.post-footer {
 		margin-top: var(--space-2xl);
