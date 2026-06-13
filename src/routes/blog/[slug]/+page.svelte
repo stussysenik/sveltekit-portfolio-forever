@@ -11,12 +11,16 @@
 	import { wordsToReadTime, type BlogPostMeta } from '$lib/posts/types';
 	import PortableTextImage from '$lib/components/PortableTextImage.svelte';
 	import PortableTextCode from '$lib/components/PortableTextCode.svelte';
+	import PortableTextMath from '$lib/components/PortableTextMath.svelte';
 	import PostLayout from '$lib/components/blog/PostLayout.svelte';
 
 	const components: PortableTextComponents = {
 		types: {
 			image: PortableTextImage,
 			code: PortableTextCode,
+			// Both arrive pre-rendered from the server load — see math.server.ts.
+			math: PortableTextMath,
+			inlineMath: PortableTextMath,
 		},
 	};
 

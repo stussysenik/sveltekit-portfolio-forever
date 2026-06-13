@@ -64,6 +64,7 @@ export default defineType({
 				},
 				{ type: 'image', options: { hotspot: true } },
 				{ type: 'code' }, // requires the plugin below
+				{ type: 'math' }, // display math — custom type below
 			],
 		}),
 	],
@@ -72,6 +73,40 @@ export default defineType({
 	},
 });
 ```
+
+## Math in the Studio
+
+Display math is a one-field custom type — no plugin needed:
+
+```ts
+// schemas/math.ts — register alongside post.ts
+import { defineField, defineType } from 'sanity';
+
+export default defineType({
+	name: 'math',
+	title: 'Math (LaTeX)',
+	type: 'object',
+	fields: [
+		defineField({
+			name: 'latex',
+			type: 'text',
+			rows: 3,
+			description: 'Display-mode LaTeX, e.g. \\int_0^1 x^2 \\, dx = \\frac{1}{3}',
+			validation: (r) => r.required(),
+		}),
+	],
+	preview: {
+		select: { latex: 'latex' },
+		prepare: ({ latex }) => ({ title: latex, subtitle: 'Math (display)' }),
+	},
+});
+```
+
+Inline math needs no schema at all: type `$e^{i\pi} + 1 = 0$` inside any
+paragraph. The site typesets both server-side at request time
+(`src/lib/sanity/math.server.ts`) — readers get finished KaTeX HTML, never
+the ~70KB KaTeX runtime. Dollar amounts are safe (`costs $5 and $10` won't
+typeset — pandoc's rule); escape a literal dollar inside math with `\$`.
 
 ## Code blocks in the Studio
 
@@ -96,11 +131,11 @@ proper editor instead of raw JSON.
 | Headings, lists, quotes, links, marks | ✅ | ✅ |
 | Images (hotspot crops) | ✅ | ✅ (static files) |
 | Code blocks | ✅ plain listings | ✅ + Shiki colors |
-| LaTeX / math | ✗ (needs a custom `math` type) | ✅ KaTeX at build time |
+| LaTeX / math | ✅ KaTeX at request time (`math` blocks + inline `$...$`) | ✅ KaTeX at build time |
 | Tables | ✗ (needs a plugin) | ✅ |
 
-Math-heavy or table-heavy notes: write them as markdown. Travel/quick notes
-from anywhere: Studio. Both land in the same feed, same design.
+Table-heavy notes: write them as markdown. Travel/quick notes from anywhere
+— math included: Studio. Both land in the same feed, same design.
 
 ## Seeding the reference post
 

@@ -82,6 +82,14 @@ const codeBlock = (language: string, code: string) => ({
 	language,
 	code,
 });
+// Display math: raw LaTeX in the document, typeset server-side at request
+// time (math.server.ts). Inline math needs no builder at all — it's just
+// $...$ inside an ordinary paragraph span.
+const mathBlock = (latex: string) => ({
+	_type: 'math',
+	_key: key(),
+	latex,
+});
 
 async function main() {
 	// Upload the demo image so the CMS post exercises the image pipeline too.
@@ -147,6 +155,13 @@ async function main() {
 			'typescript',
 			'// The whole hybrid feed, in essence.\nconst posts = [...markdownPostMetas(), ...sanityMetas].sort(\n\t(a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt)\n);'
 		),
+
+		h2('Math'),
+		p(
+			'LaTeX renders server-side via KaTeX — no client-side JS, just CSS. Inline math sits in the text flow, like Euler’s identity $e^{i\\pi} + 1 = 0$ or a quick derivative $\\frac{d}{dx} x^n = n x^{n-1}$, while display math gets its own line:'
+		),
+		mathBlock('\\int_0^1 x^2 \\, dx = \\frac{1}{3}'),
+		mathBlock('\\mathbf{v}_{\\text{out}} = \\sum_{i=0}^{n} w_i \\cdot \\mathbf{v}_i'),
 
 		h2('Structure atoms'),
 		h3('Images'),

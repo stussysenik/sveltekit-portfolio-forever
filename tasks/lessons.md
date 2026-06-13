@@ -119,3 +119,11 @@ response headers are NOT persisted to static pages → no-op on every real page.
 mechanism with `npx vercel build` then inspect `.vercel/output/config.json` (the adapter's own
 `npm run build` won't show the merge; the Vercel CLI build does). Always verify the *delivery
 mechanism*, not just the policy string.
+
+## Browser verification must be headless (2026-06-13)
+
+Opening a visible Chrome window via chrome-devtools MCP interrupted the user's
+session. Rule: verify pages with `playwright-cli` (headless by default) or plain
+`curl` against SSR output. Never spawn a headed browser unless the user asks to
+watch. Also: a stale chrome-devtools profile lock means a previous session's
+browser survived — kill it rather than working around it.

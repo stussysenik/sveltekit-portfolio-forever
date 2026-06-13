@@ -14,6 +14,7 @@ import { client } from '$lib/sanity/client';
 import { postBySlugQuery } from '$lib/sanity/queries';
 import { markdownPostMeta } from '$lib/posts/meta';
 import { adjacentPosts } from '$lib/posts/feed.server';
+import { renderSanityMath } from '$lib/sanity/math.server';
 import type { BlogPostMeta } from '$lib/posts/types';
 
 export async function load({ params }): Promise<{
@@ -32,6 +33,12 @@ export async function load({ params }): Promise<{
 	const post: SanityPost | null = await client.fetch(postBySlugQuery, { slug: params.slug });
 	if (!post) {
 		error(404, 'Post not found');
+	}
+
+	// Typeset LaTeX here, server-side, so the client never needs KaTeX JS —
+	// the markdown path gets the same treatment at build time via mdsvex.
+	if (post.body) {
+		post.body = renderSanityMath(post.body);
 	}
 
 	return { post, markdownMeta: null, newer, older };
