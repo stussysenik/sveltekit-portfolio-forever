@@ -16,7 +16,6 @@
 	// never list a different set than the page. /gifts is hidden from the nav
 	// by default (layoutConfig.showGifts); the route still resolves.
 	const nav: NavItem[] = [
-		{ href: '/experiments', label: 'experiments' },
 		{ href: '/process', label: 'process' },
 		{ href: '/works', label: 'works' },
 		...(layoutConfig.showTalks ? [{ href: '/talks', label: 'talks' }] : []),

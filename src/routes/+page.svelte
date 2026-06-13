@@ -4,7 +4,6 @@
 	import { nowLine } from '$lib/data/now';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
-	import ExperimentList from '$lib/components/ExperimentList.svelte';
 	import PhotoGrid from '$lib/components/photos/PhotoGrid.svelte';
 	import { photos } from '$lib/data/photos';
 	import { heading, text, label } from '$lib/styles/typography';
@@ -85,13 +84,6 @@
 		</ul>
 	</section>
 
-	<!-- EXPERIMENTS — the playgrounds, surfaced here so the feed leads somewhere
-	     to explore. Same one-liner-per-child language as the /experiments hub;
-	     both render from the single `experiments` source. -->
-	<section id="experiments" class="feed-section mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/experiments', 'EXPERIMENTS')}
-		<ExperimentList />
-	</section>
 
 	<!-- PROCESS — the central philosophy of the piece. Given room to read as an
 	     emblem: large, centered, the visual anchor of the whole feed. -->
