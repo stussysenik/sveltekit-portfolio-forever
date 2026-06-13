@@ -1,13 +1,15 @@
 <script lang="ts">
 	/**
-	 * A wall of photographs. One component, two densities — `sm` for the home
-	 * teaser strip, `md` for the full /likes/photos page — so the two surfaces
-	 * render from the same markup and can't drift.
+	 * A wall of photographs. One component, three densities — `sm` for the home
+	 * teaser strip, `md` for the full /likes/photos page, and `lg` for a big,
+	 * centered single-column gallery (the home feed's "photographer" treatment) —
+	 * so every surface renders from the same markup and can't drift.
 	 *
-	 * The grid line does the responsive work with zero breakpoints:
+	 * For `sm`/`md` the grid line does the responsive work with zero breakpoints:
 	 * `repeat(auto-fill, minmax(var(--cell), 1fr))` fits as many cells as the
-	 * container allows and stretches them equally. Frames are landscape (3:2,
-	 * the Ricoh GR's native ratio); images lazy-load so a heavy wall stays cheap.
+	 * container allows and stretches them equally. `lg` overrides that to a single
+	 * full-width column with generous spacing. Frames are landscape (3:2, the
+	 * Ricoh GR's native ratio); images lazy-load so a heavy wall stays cheap.
 	 */
 	import type { Photo } from '$lib/data/photos';
 
@@ -16,12 +18,13 @@
 		size = 'md'
 	}: {
 		items: Photo[];
-		size?: 'sm' | 'md';
+		size?: 'sm' | 'md' | 'lg';
 	} = $props();
 </script>
 
 <ul
 	class="photo-grid grid list-none pa0 ma0 gap-sm"
+	class:is-lg={size === 'lg'}
 	style:--cell={size === 'sm' ? '8rem' : '13rem'}
 >
 	{#each items as photo (photo.src)}
@@ -42,6 +45,18 @@
 <style>
 	.photo-grid {
 		grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+	}
+	/* Big single-column gallery: one photo per row, full width within a centered
+	   column, with room to breathe — reads like a photographer's index page. */
+	.photo-grid.is-lg {
+		grid-template-columns: 1fr;
+		max-width: 860px;
+		margin-inline: auto;
+		gap: var(--space-2xl);
+	}
+	.photo-grid.is-lg .frame {
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.1));
 	}
 	.frame {
 		aspect-ratio: 3 / 2;

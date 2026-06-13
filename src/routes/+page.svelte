@@ -84,11 +84,12 @@
 		</div>
 	</section>
 
-	<!-- PHOTOS — a teaser strip into the full visual log at /likes/photos. -->
+	<!-- PHOTOS — a big, centered single-column gallery, like a photographer's
+	     index page, that leads into the full visual log at /likes/photos. -->
 	<section id="photos" class="mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/likes/photos', 'PHOTOS', photos.length)}
 		<a href="/likes/photos" class="block no-underline">
-			<PhotoGrid items={photos} size="sm" />
+			<PhotoGrid items={photos} size="lg" />
 		</a>
 	</section>
 

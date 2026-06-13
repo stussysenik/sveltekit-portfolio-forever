@@ -7,6 +7,21 @@
         url: string;
         category?: string;
         preview?: string;
+        // `launch` tiles can be neither framed (X-Frame-Options: DENY) nor
+        // screenshotted into something meaningful (the only public view is an
+        // auth wall) — so they skip the embed entirely and show a clean launch
+        // panel instead of a dead login screenshot.
+        launch?: boolean;
+        // `embedScale` renders the iframe at a wider *logical* viewport, then
+        // scales it down to fit the tile (e.g. 0.4 → a 2.5×-wider viewport).
+        // Use it for apps whose desktop layout has multiple columns that would
+        // otherwise collapse to one in a narrow tile — so the preview shows the
+        // whole composition (both left and right sections) rather than a sliver.
+        embedScale?: number;
+        // `hidden` keeps the entry in the source list but pulls it from the
+        // rendered grid — used to temporarily pull a tile without deleting its
+        // config. Flip back to false (or drop the flag) to restore it.
+        hidden?: boolean;
     }
 
     const projects: Project[] = [
@@ -24,19 +39,23 @@
             title: "AR dance game filter",
             url: "https://bboy-filter.vercel.app",
             category: "AR/XR",
+            hidden: true, // temporarily pulled from /works
         },
         {
             title: "FYOA: Find your own answer",
             url: "https://perplexica.stussysenik.com",
             category: "music",
-            // GitHub-auth-gated + sends X-Frame-Options: DENY, so it can't be
-            // iframed — use a static preview screenshot like the other gated apps.
-            preview: "/previews/perplexica.png",
+            // GitHub-auth-gated + sends X-Frame-Options: DENY, so it can be
+            // neither framed nor screenshotted into anything but a login wall.
+            // Show a clean launch panel rather than a dead auth screenshot.
+            launch: true,
+            hidden: true, // temporarily pulled from /works
         },
         {
             title: "Spinning wheel AR filter",
             url: "https://spinning-wheel-filter.vercel.app",
             category: "AR/XR",
+            hidden: true, // temporarily pulled from /works
         },
         {
             title: "BYOA: Build your own algorithm",
@@ -46,6 +65,7 @@
             // branch below instead of a static screenshot.
             url: "https://curate-your-own-network.stussysenik.com/guest",
             category: "personal software",
+            hidden: true, // temporarily pulled from /works
         },
         {
             title: "DVD corner classic",
@@ -56,6 +76,10 @@
             title: "Untangle your problem",
             url: "https://uyr-problem.vercel.app",
             category: "tool",
+            // Two-column desktop layout (intro/left + input stream/right) that
+            // collapses in a narrow tile — render it at a wider viewport so both
+            // sections show in the preview.
+            embedScale: 0.4,
         },
         {
             title: "checklisting..",
@@ -78,6 +102,10 @@
             category: "music DJ",
         },
     ];
+
+    // The grid renders only the visible tiles; `hidden` entries stay in the
+    // source list above (config intact) but are pulled from display.
+    const visibleProjects = projects.filter((p) => !p.hidden);
 
     // Controlled, chronological loading: tiles reveal strictly in order,
     // top-to-bottom. Only the tile at `gate` (and everything before it) is
@@ -104,8 +132,11 @@
     // can't stall the tiles below it.
     $effect(() => {
         const active = gate;
-        if (active >= projects.length || loaded[active]) return;
-        const t = setTimeout(() => settle(active), 5000);
+        if (active >= visibleProjects.length || loaded[active]) return;
+        // Launch tiles have no async embed to wait on — settle them at once so
+        // the chain flows straight through instead of burning the grace period.
+        const delay = visibleProjects[active].launch ? 0 : 5000;
+        const t = setTimeout(() => settle(active), delay);
         return () => clearTimeout(t);
     });
 </script>
@@ -127,12 +158,26 @@
         > -->
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
-        {#each projects as project, i}
+        {#each visibleProjects as project, i}
             <div class="flex flex-col gap-sm">
                 <div
                     class="relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
                 >
-                    {#if project.preview && !errored[i]}
+                    {#if project.launch}
+                        <!-- Launch panel: can't be framed or screenshotted, so
+                             go straight to a clean "Visit →" card. -->
+                        <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="absolute inset-0 flex items-center justify-center bg-bg-alt no-underline z-2 transition-colors hover:bg-black/5"
+                        >
+                            <span
+                                class="font-mono text-sm font-medium text-text bg-surface border border-color px-lg py-sm rounded-sm shadow-sm transition-transform hover:translate-y-[-1px]"
+                                >Visit →</span
+                            >
+                        </a>
+                    {:else if project.preview && !errored[i]}
                         <!-- Static preview: only set src once this tile reaches
                              the gate, so previews load in sequence too. -->
                         <a
@@ -160,6 +205,9 @@
                                 sandbox="allow-scripts allow-same-origin"
                                 referrerpolicy="strict-origin-when-cross-origin"
                                 class="absolute inset-0 w-full h-full border-none pointer-events-none"
+                                style={project.embedScale
+                                    ? `width:${100 / project.embedScale}%;height:${100 / project.embedScale}%;transform:scale(${project.embedScale});transform-origin:top left;`
+                                    : undefined}
                                 onload={() => settle(i)}
                                 onerror={() => fail(i)}
                                 tabindex="-1"
