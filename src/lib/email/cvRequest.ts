@@ -7,7 +7,7 @@
 //
 // The palette mirrors the site's "minimal" theme (src/app.css): near-white bg,
 // white card, hairline border, near-black text, blue accent (#2563EB), the ◆
-// marker, and the "Made with 💙 by STÜSSY SENIK" footer — so the mail reads as
+// marker, and the "Made with 💙 in Bed-Stuy by STÜSSY SENIK" footer — so the mail reads as
 // an extension of stussysenik.com, not a generic transactional notice.
 
 /** Escape user-controlled text before it lands in HTML (name/email come from a
@@ -110,7 +110,7 @@ export function renderCvRequestEmail({ name, email }: CvRequestInput): RenderedE
         <!-- footer -->
         <tr><td style="padding:24px 28px 26px 28px;">
           <div style="border-top:1px solid ${C.border};padding-top:14px;font-family:${MONO};font-size:11px;color:${C.textSubtle};">
-            Made with <span style="color:${C.accent};">&#128153;</span> by ST&Uuml;SSY SENIK
+            Made with <span style="color:${C.accent};">&#128153;</span> in Bed-Stuy by ST&Uuml;SSY SENIK
           </div>
         </td></tr>
       </table>

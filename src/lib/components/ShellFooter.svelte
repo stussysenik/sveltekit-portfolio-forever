@@ -16,7 +16,7 @@
 <footer class="shell-footer">
 	<!-- Left: attribution + live route -->
 	<div class="cluster left">
-		<span class="attribution">Made with <span class="heart">💙</span> by STÜSSY SENIK @2026</span>
+		<span class="attribution">Made with <span class="heart">💙</span> in Bed-Stuy</span>
 		<span class="divider" aria-hidden="true">·</span>
 		<span class="route">{route}</span>
 	</div>
@@ -33,6 +33,7 @@
 		<!-- <span class="divider" aria-hidden="true">·</span> -->
 		<ThemeSwitcher />
 		<FontSwitcher />
+		<span class="byline">@2026 STÜSSY SENIK</span>
 	</div>
 </footer>
 
@@ -74,6 +75,13 @@
 		text-overflow: ellipsis;
 	}
 	.heart { filter: hue-rotate(0deg); }
+
+	/* The credit, moved to the right end by the switchers — keeps each side of
+	   the footer short so neither reads as a long run of text. */
+	.byline {
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
 
 	.route {
 		color: var(--color-accent);
@@ -152,7 +160,8 @@
 		.attribution { font-size: 0; }
 		.attribution .heart { font-size: var(--font-size-2xs); }
 		.cmd-chip .cmd-label,
-		.status-label { display: none; }
+		.status-label,
+		.byline { display: none; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
