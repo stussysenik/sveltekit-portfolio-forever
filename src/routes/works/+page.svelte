@@ -88,12 +88,12 @@
         },
         {
             title: "PH-213 physics course visualizations",
-            // Deep-link to the Electrostatics field sim (the most visual of the
-            // three tabs) and render at a wider logical viewport. At ~1120px the
-            // app's own layout breaks into two columns (field canvas + charge
-            // controls), so the tile shows the live visualization instead of the
-            // header/intro text wall that fills a narrow 16:10 viewport.
-            url: "https://ph213.vercel.app/electrostatics",
+            // Root = the Waves tab: animated red/blue/green superposition curves
+            // (the most dynamic of the three sims — it moves in the tile). Render
+            // at a wider logical viewport (~1120px via embedScale) so the wave
+            // canvas fills the frame instead of the header/intro text wall that
+            // dominates a narrow 16:10 viewport.
+            url: "https://ph213.vercel.app",
             category: "science",
             embedScale: 0.5,
         },
