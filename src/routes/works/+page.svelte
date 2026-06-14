@@ -88,8 +88,14 @@
         },
         {
             title: "PH-213 physics course visualizations",
-            url: "https://ph213.vercel.app",
+            // Deep-link to the Electrostatics field sim (the most visual of the
+            // three tabs) and render at a wider logical viewport. At ~1120px the
+            // app's own layout breaks into two columns (field canvas + charge
+            // controls), so the tile shows the live visualization instead of the
+            // header/intro text wall that fills a narrow 16:10 viewport.
+            url: "https://ph213.vercel.app/electrostatics",
             category: "science",
+            embedScale: 0.5,
         },
         {
             title: "creative block flashcard",
