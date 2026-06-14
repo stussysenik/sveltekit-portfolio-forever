@@ -3,6 +3,7 @@
 	import { cvData } from '$lib/data/cv';
 	import { nowLine } from '$lib/data/now';
 	import AsciiDonut from '$lib/components/AsciiDonut.svelte';
+	import InstitutionCard from '$lib/components/InstitutionCard.svelte';
 	import ProcessCycle from '$lib/components/ProcessCycle.svelte';
 	import PhotoGrid from '$lib/components/photos/PhotoGrid.svelte';
 	import { photos } from '$lib/data/photos';
@@ -38,11 +39,19 @@
 	<div class="hero-text">
 		<div class="flex flex-col gap-sm">
 			<h1 class={heading({ level: 'hero' })}>{profile.name}</h1>
-			<p class={text({ size: 'lg', weight: 'normal', family: 'mono', leading: 'snug', color: 'secondary' })}>{profile.taglines[0]?.text}</p>
+			<!-- The tagline carries a single footnote marker. Like a paper's keywords
+			     under its abstract, the research areas live in the footnote — present
+			     but quiet, surfacing only on hover/focus/tap so they never compete
+			     with the name. (Depth belongs in a blog post, not the hero.) -->
+			<p class={`tagline ${text({ size: 'lg', weight: 'normal', family: 'mono', leading: 'snug', color: 'secondary' })}`}>{profile.taglines[0]?.text}<button type="button" class="fn-marker" aria-label="Current research interests">*</button><span class="fn-body" role="tooltip"><span class="fn-lead">currently exploring:</span>{profile.interests.join(', ')}</span></p>
 		</div>
 		<div class="flex items-center gap-md pt-xs">
 			<span class={label({ size: 'sm', color: 'subtle' })}>{profile.location}</span>
 		</div>
+		<!-- The one-line bio: who, in interdisciplinary terms (liberal arts + design
+		     + engineering + …). Quiet and muted so it supports the identity above
+		     without competing with the name. -->
+		<p class={`hero-bio ${text({ size: 'sm', family: 'mono', color: 'muted' })}`}>{profile.shortBio}</p>
 	</div>
 	<div class="hero-donut">
 		<div class="absolute w-4/5 h-4/5 rounded-full opacity-15 -z-1" style="background:radial-gradient(circle, var(--color-accent-subtle), transparent)"></div>
@@ -50,11 +59,10 @@
 	</div>
 </div>
 
-{#snippet sectionHead(href: string, title: string, count?: number)}
+{#snippet sectionHead(href: string, title: string)}
 	<div class="flex items-baseline gap-sm mb-lg pb-sm border-b border-color" style="scroll-margin-top:var(--space-2xl)">
 		<span class="text-accent text-sm">&#9670;</span>
 		<a {href} class="font-mono text-base font-600 tracking-wide text-text no-underline hover:text-accent">{title}</a>
-		{#if count !== undefined}<span class="font-mono text-2xs text-subtle">[{count}]</span>{/if}
 		<a {href} class="ml-auto font-mono text-sm text-subtle no-underline hover:text-accent transition-transform hover:translate-x-1" aria-label={`open ${title}`}>→</a>
 	</div>
 {/snippet}
@@ -66,7 +74,7 @@
 <div class="flex flex-col">
 	<!-- WORKS -->
 	<section id="works" class="feed-section mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/works', 'WORKS', sortedWorks.length)}
+		{@render sectionHead('/works', 'WORKS')}
 		<ul class="flex flex-col gap-sm">
 			{#each sortedWorks as entry}
 				<li class="works-row" data-highlight={getHighlight(entry)}>
@@ -98,7 +106,7 @@
 	<!-- PHOTOS — a big, centered single-column gallery, like a photographer's
 	     index page, that leads into the full visual log at /likes/photos. -->
 	<section id="photos" class="feed-section mb-section-gap scroll-mt-xl">
-		{@render sectionHead('/likes/photos', 'PHOTOS', photos.length)}
+		{@render sectionHead('/likes/photos', 'PHOTOS')}
 		<a href="/likes/photos" class="block no-underline">
 			<PhotoGrid items={photos} size="lg" />
 		</a>
@@ -129,7 +137,11 @@
 							<span class={`${label({ size: '2xs', color: 'subtle' })} whitespace-nowrap`}>{formatDateRange(entry.startDate, entry.endDate)}</span>
 						</div>
 						{#if entry.organization}
-							<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
+							{#if entry.url || entry.wikipedia}
+								<InstitutionCard organization={entry.organization} location={entry.location} url={entry.url} wikipedia={entry.wikipedia} />
+							{:else}
+								<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
+							{/if}
 						{/if}
 					</div>
 				{/each}
@@ -182,7 +194,9 @@
 		flex: 1 1 280px;
 		max-width: 600px;
 		display: flex;
-		justify-content: center;
+		/* Snapped to the right edge of the hero so the name anchors left and the
+		   donut balances it on the right — a settled two-column masthead. */
+		justify-content: flex-end;
 		align-items: center;
 		min-width: 0;
 		overflow: hidden;
@@ -206,10 +220,102 @@
 		}
 	}
 
+	/* Keywords-as-footnote. The identity (name + tagline) stays uncluttered; the
+	   research areas hide behind a single marker and surface only on intent —
+	   hover, keyboard focus, or tap. A small reveal with motion gives the
+	   interaction a visible response so the marker reads as "there's more here". */
+	.tagline {
+		position: relative;
+	}
+	.fn-marker {
+		font: inherit;
+		font-size: 0.62em;
+		vertical-align: super;
+		line-height: 0;
+		margin-left: 1px;
+		padding: 0 2px;
+		border: none;
+		background: none;
+		color: var(--color-accent);
+		cursor: help;
+		transition: color 0.15s, transform 0.15s;
+	}
+	.fn-marker:hover,
+	.fn-marker:focus-visible {
+		color: var(--color-text);
+		transform: translateY(-1px);
+		outline: none;
+	}
+	/* Hidden by default; unfolds into a floating, fully opaque panel of blue
+	   research-keyword chips. The solid card + blue left-rule + soft shadow let it
+	   sit cleanly OVER the bio beneath it (no text bleeding through, the way the
+	   old transparent run leaked), and reads as a deliberate margin note rather
+	   than an accidental overlap. */
+	.fn-body {
+		position: absolute;
+		left: 0;
+		top: calc(100% + var(--space-2xs));
+		z-index: 20;
+		/* A research-paper keyword line: a single flowing run of comma-separated
+		   terms behind a quiet label — succinct, says a lot in little space. The
+		   opaque card + blue left-rule let it sit cleanly OVER the bio beneath it. */
+		width: max-content;
+		max-width: min(92vw, 52ch);
+		padding: var(--space-sm) var(--space-md);
+		background: var(--color-bg);
+		border: 1px solid var(--color-accent-subtle);
+		border-left: 2px solid var(--color-accent);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 12px 30px -16px color-mix(in oklch, var(--color-accent) 60%, transparent),
+			0 2px 8px -4px rgb(0 0 0 / 0.12);
+		text-align: left;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		line-height: 1.6;
+		color: var(--color-text-secondary);
+		opacity: 0;
+		visibility: hidden;
+		/* Unfold from the marker: scale + lift, anchored top-left so it grows out
+		   of the asterisk rather than just fading in place. */
+		transform-origin: top left;
+		transform: translateY(-4px) scale(0.96);
+		transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.2s;
+	}
+	/* Transparent bridge across the gap so moving the cursor from the marker down
+	   to the panel never drops the hover. */
+	.fn-body::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(-1 * var(--space-sm));
+		height: var(--space-sm);
+	}
+	.fn-marker:hover + .fn-body,
+	.fn-marker:focus-visible + .fn-body,
+	.fn-body:hover {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0) scale(1);
+	}
+	/* The keyword label, the way a paper prefixes its keyword line — blue, italic,
+	   inline before the terms. */
+	.fn-lead {
+		margin-right: 0.5ch;
+		font-style: italic;
+		color: var(--color-accent);
+	}
+
 	/* The process emblem gets vertical breathing room so it reads as the piece's
 	   centerpiece rather than another list item. */
 	.process-stage {
 		padding: var(--space-xl) 0;
+	}
+
+	.hero-bio {
+		max-width: 50ch;
+		line-height: 1.6;
+		margin-top: var(--space-2xs);
 	}
 
 	.works-row {

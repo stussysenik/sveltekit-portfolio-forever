@@ -259,6 +259,10 @@ export interface Profile {
   taglines: { lang: string; text: string }[];
   shortBio: string;
   longBio: string;
+  // Research-paper-style keywords: the areas currently being explored. Rendered
+  // as a "keywords" line under the hero, the way a paper lists them under its
+  // abstract — a quick, scannable hint at the active problem spaces.
+  interests: string[];
   location: string;
   available: boolean;
   email?: string;
@@ -275,12 +279,12 @@ export const profile: Profile = {
     // },
     {
       lang: "de",
-      text: "DevEx & Experience Design Engineer",
+      text: "R&D Experience Design Engineer",
     },
     { lang: "ja", text: "クリエイティブ・テクノロジスト" },
   ],
   shortBio:
-    "Building at the intersection of science, design, cinema, computation and code",
+    "Building at the intersection of design + science + engineering + liberal arts + music + popular culture + cinematography + computation.",
   longBio: `I'm a formally trained Software Engineer turned Artist & self-taught Designer with over 8 years of experience crafting delight through impactful interfaces, experiences & artifacts.
 
 My practice focuses on the application of computational techniques as a tool to augment the design & art direction process. I'm a creator at heart & I'm deeply passionate about:
@@ -288,6 +292,15 @@ My practice focuses on the application of computational techniques as a tool to 
 a) Building platforms & systems that enable creation, encourage tinkering while empowering businesses and individual creators
 
 b) Designing novel, effective interactive experiences that challenge the status quo`,
+  interests: [
+    "spatial OS",
+    "applied computer vision",
+    "rendering",
+    "generative user interfaces",
+    "frontend multi-platform system design",
+    "personal recommendation systems",
+    "Ed Tech",
+  ],
   location: "NYC / PRAGUE",
   available: true,
   email: "itsmxzou@gmail.com",
@@ -331,20 +344,9 @@ export const works: Entry[] = [
     featured: "gold",
     category: "tool",
   },
-  {
-    year: 2026,
-    month: 1,
-    title: "iPod emulator",
-    links: [
-      {
-        label: "link",
-        url: "https://ipod-music.vercel.app/3d",
-      },
-    ],
-    featured: "cloud",
-    category: "tool",
-    tools: ["JavaScript", "WebGL", "ARKit"],
-  },
+  // iPod emulator — archived from the home works feed; it read as the odd one
+  // out and the list is cleaner without it. Route still live at
+  // https://ipod-music.vercel.app/3d (and the dedicated /3d studio).
   {
     year: 2025,
     month: 12,

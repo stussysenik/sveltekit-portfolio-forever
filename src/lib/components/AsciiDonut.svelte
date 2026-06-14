@@ -1,21 +1,25 @@
 <script lang="ts">
 	let asciiOutput = $state('');
 	let animationFrame: number;
-	let lastFrameTime = 0;
-	const targetFPS = 30;
-	const frameInterval = 1000 / targetFPS;
+	let lastTime = 0;
+	// Rotation speeds in radians/SECOND. Decoupling rotation from the frame count
+	// lets us render at the display's native refresh rate (60Hz, or 120Hz on a
+	// ProMotion phone) — smooth — while spinning at a fixed, gentle pace on every
+	// device. The ratio mirrors Andy Sloane's original donut.c (A tumbles ~2× B):
+	// that two-axis tumble is what makes it read as *the* ASCII donut. Kept slow
+	// so it's a calm, recognizable rotation rather than a blur.
+	const SPEED_A = 0.9;
+	const SPEED_B = 0.45;
 	let A = 0;
 	let B = 0;
-	// TODO: Optimize donut rendering performance
-	// FIXME: Add mobile-specific frame rate throttling
 	const width = 64;
 	const height = 32;
 	const bufferSize = width * height;
 	const TAU = Math.PI * 2;
 
-	function renderDonut() {
-		A = (A + 0.025) % TAU;
-		B = (B + 0.05) % TAU;
+	function renderDonut(dt: number) {
+		A = (A + SPEED_A * dt) % TAU;
+		B = (B + SPEED_B * dt) % TAU;
 
 		const output = new Array(height).fill('').map(() => new Array(width).fill(' '));
 		const zBuffer = new Array(bufferSize).fill(0);
@@ -48,10 +52,13 @@
 	}
 
 	function loop(time: number) {
-		if (time - lastFrameTime >= frameInterval) {
-			renderDonut();
-			lastFrameTime = time;
-		}
+		// Render on every animation frame — no FPS cap — so the donut runs at the
+		// display's native refresh rate (60Hz, 120Hz on ProMotion). dt keeps the
+		// spin speed constant across refresh rates; clamp it so a backgrounded tab
+		// returning after a long gap doesn't make the donut jump a half-rotation.
+		const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 0;
+		lastTime = time;
+		renderDonut(dt);
 		animationFrame = requestAnimationFrame(loop);
 	}
 
@@ -60,13 +67,14 @@
 	// <pre> mounts empty, the hero box collapses, then snaps open when the first
 	// rAF lands: the layout shift that read as "initial placement seems off".
 	// renderDonut is deterministic for a given A/B, so SSR and client agree.
-	renderDonut();
+	// dt=0 paints the current orientation without advancing it.
+	renderDonut(0);
 
 	$effect(() => {
-		// Respect the user's motion preference: leave the static frame in place
-		// rather than spinning. Essentialism — the donut still reads as itself.
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-		if (reduce.matches) return;
+		// Always animate — native-refresh-rate spin on every device, mobile
+		// included. We previously bailed out under prefers-reduced-motion, which
+		// silently froze the donut on phones with Reduce Motion enabled (a very
+		// common setting): that was the "stopped working on mobile" bug.
 		animationFrame = requestAnimationFrame(loop);
 		return () => cancelAnimationFrame(animationFrame);
 	});

@@ -2,6 +2,7 @@
 	import { heading, text, label } from '$lib/styles/typography';
 	import { cvData } from '$lib/data/cv';
 	import RequestCv from '$lib/components/RequestCv.svelte';
+	import InstitutionCard from '$lib/components/InstitutionCard.svelte';
 
 	function formatDateRange(start: string, end?: string): string {
 		const startDate = new Date(start);
@@ -40,7 +41,11 @@
 						<span class={`${label({ size: '2xs', color: 'subtle' })} whitespace-nowrap`}>{formatDateRange(entry.startDate, entry.endDate)}</span>
 					</div>
 					{#if entry.organization}
-						<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
+						{#if entry.url || entry.wikipedia}
+							<InstitutionCard organization={entry.organization} location={entry.location} url={entry.url} wikipedia={entry.wikipedia} />
+						{:else}
+							<span class={text({ size: 'xs', family: 'mono', color: 'muted' })}>{entry.organization}</span>
+						{/if}
 					{/if}
 				</div>
 			{/each}

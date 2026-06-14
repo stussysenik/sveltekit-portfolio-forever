@@ -15,6 +15,9 @@ export interface CVEntry {
   tools?: string[];
   collaborators?: string[];
   url?: string;
+  // Wikipedia article for the org — used to surface a quick preview on hover so
+  // a reader never has to leave the page to look an institution up.
+  wikipedia?: string;
 }
 
 export interface Language {
@@ -198,6 +201,8 @@ export const cvData: PersonSchema = {
       endDate: "2025-05",
       description:
         "Dropped out junior year to self-learn advanced computer science topics — deep learning, computer vision, and systems engineering",
+      url: "https://cooper.edu",
+      wikipedia: "https://en.wikipedia.org/wiki/Cooper_Union",
     },
     {
       id: "edu-2",
@@ -209,6 +214,9 @@ export const cvData: PersonSchema = {
       endDate: "2022-07",
       description:
         "Film production and creative management at one of the oldest film schools in Europe",
+      url: "https://www.famu.cz/en/",
+      wikipedia:
+        "https://en.wikipedia.org/wiki/Film_and_TV_School_of_the_Academy_of_Performing_Arts_in_Prague",
     },
     {
       id: "edu-3",
@@ -218,6 +226,8 @@ export const cvData: PersonSchema = {
       location: "Gill, MA",
       startDate: "2019-08",
       endDate: "2021-05",
+      url: "https://www.nmhschool.org",
+      wikipedia: "https://en.wikipedia.org/wiki/Northfield_Mount_Hermon_School",
     },
     {
       id: "edu-4",
