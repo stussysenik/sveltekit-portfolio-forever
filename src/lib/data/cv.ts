@@ -237,6 +237,7 @@ export const cvData: PersonSchema = {
       location: "Prague, Czechia",
       startDate: "2015-09",
       endDate: "2019-06",
+      url: "https://altis.cz",
     },
   ],
 
