@@ -297,7 +297,7 @@ b) Designing novel, effective interactive experiences that challenge the status 
     "applied computer vision",
     "rendering",
     "generative user interfaces",
-    "frontend multi-platform system design",
+    "frontend design systems (SwiftUI / web / Kotlin)",
     "personal recommendation systems",
     "Ed Tech",
   ],
@@ -326,6 +326,7 @@ export const socialLinks = [
   { label: "linkedin", url: "https://www.linkedin.com/in/mxzou" },
   { label: "instagram", url: "https://instagram.com/mx.zou" },
   { label: "x", url: "https://x.com/mx_zou" },
+  { label: "are.na", url: "https://www.are.na/stussy-senik" },
   { label: "email", url: `mailto:${profile.email}` },
 ];
 

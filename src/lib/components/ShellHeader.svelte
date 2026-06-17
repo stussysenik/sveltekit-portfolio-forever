@@ -9,27 +9,36 @@
 		href: string;
 		label: string;
 		children?: { href: string; label: string }[];
+		// Easy on/off toggle: flip to false to hide the item from the nav
+		// without deleting it — the route still resolves and the data stays.
+		show?: boolean;
 	}
 
 	// The likes children come from likesCollections — the SAME source the
 	// /likes hub and the home #likes section render from — so the dropdown can
 	// never list a different set than the page. /gifts is hidden from the nav
 	// by default (layoutConfig.showGifts); the route still resolves.
+	//
+	// `show` is a simple per-item visibility switch. Right now only the parent
+	// pages process / works / blog / cv are shown; everything else is hidden
+	// (set `show: true` to bring it back). Items default to visible when `show`
+	// is omitted.
 	const nav: NavItem[] = [
-		{ href: '/process', label: 'process' },
-		{ href: '/works', label: 'works' },
-		...(layoutConfig.showTalks ? [{ href: '/talks', label: 'talks' }] : []),
-		{ href: '/blog', label: 'blog' },
+		{ href: '/process', label: 'process', show: true },
+		{ href: '/works', label: 'works', show: true },
+		...(layoutConfig.showTalks ? [{ href: '/talks', label: 'talks', show: false }] : []),
+		{ href: '/blog', label: 'blog', show: true },
 		{
 			href: '/likes',
 			label: 'likes',
+			show: false,
 			children: likesCollections.map((c) => ({ href: c.href, label: c.label.toLowerCase() }))
 		},
-		{ href: '/now', label: 'now' },
-		{ href: '/cv', label: 'cv' },
-		...(layoutConfig.showGifts ? [{ href: '/gifts', label: 'gifts' }] : []),
-		{ href: '/terminal', label: 'terminal' }
-	];
+		{ href: '/now', label: 'now', show: false },
+		{ href: '/cv', label: 'cv', show: true },
+		...(layoutConfig.showGifts ? [{ href: '/gifts', label: 'gifts', show: false }] : []),
+		{ href: '/terminal', label: 'terminal', show: false }
+	].filter((item) => item.show !== false);
 
 	let socialExpanded = $state(false);
 	let likesExpanded = $state(false);
