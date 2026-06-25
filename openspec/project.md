@@ -11,3 +11,8 @@ Conventions mirror ~/dev/mymind-clone-web/openspec (numbered changes, status hea
 
 - `changes/001-works-interaction-prototypes/` — explore how a /works grid card opens
   its artist statement (morph master/detail + alternative prototypes). **Proposed.**
+- `changes/002-lit-design-system-superrepo/` — centralize the design system into a
+  framework-free core (tokens + xstate machines + CVA maps + utils) + a Lit Web Component
+  primitives layer, in a new `forever/` Turborepo; SvelteKit stays flagship (native views,
+  native SSR). Gated on a `ThemeSwitcher` proof slice. **Accepted — Phase 1 proof PASSED**
+  (2026-06-25); superrepo built at `/data/forever`, Phase 2 (absorb this app) unblocked.
