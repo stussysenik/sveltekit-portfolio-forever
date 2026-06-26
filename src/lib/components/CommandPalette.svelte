@@ -35,6 +35,12 @@
 	let selectedIndex = $state(0);
 	let inputEl = $state<HTMLInputElement | null>(null);
 
+	// Show the modifier the visitor actually presses: ⌘ on mac, Ctrl elsewhere.
+	const modKey =
+		typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/i.test(navigator.userAgent)
+			? 'Cmd'
+			: 'Ctrl';
+
 	function open() { isOpen = true; query = ''; selectedIndex = 0; }
 	function close() { isOpen = false; query = ''; }
 
@@ -44,11 +50,16 @@
 
 	$effect(() => {
 		function handler(e: KeyboardEvent) {
-			if (e.metaKey && e.key === 'k') {
+			// Cmd+K (mac) / Ctrl+K (linux, windows). Without ctrlKey, Ctrl+K
+			// falls through to the browser's native omnibox-search shortcut —
+			// preventDefault here claims it for the palette on every platform.
+			if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
 				e.preventDefault();
 				isOpen ? close() : open();
 				return;
 			}
+			// Cmd+P (mac) only: Ctrl+P is "Print" on linux/windows and is left
+			// to the browser, so the palette doesn't hijack a print shortcut.
 			if (e.metaKey && e.key === 'p') {
 				e.preventDefault();
 				isOpen ? close() : open();
@@ -105,7 +116,7 @@
 				placeholder="Jump to page..."
 				class="palette-input"
 			/>
-			<span class="palette-hint">Cmd+K</span>
+			<span class="palette-hint">{modKey}+K</span>
 		</div>
 		{#if items.length > 0}
 			<ul class="palette-list">
