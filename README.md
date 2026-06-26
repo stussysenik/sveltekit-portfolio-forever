@@ -1,111 +1,141 @@
-# sv
+# stussysenik.com
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Personal portfolio for Stüssy Senik — live at **[stussysenik.com](https://stussysenik.com)**.
 
-## Creating a project
+---
 
-If you're seeing this, you've probably already done this step. Congrats!
+## The project in 1 minute
+
+A SvelteKit 5 portfolio that deploys to Vercel on every push to `master`.
 
 ```sh
-# create a new project
-npx sv create my-app
+git clone git@github.com:stussysenik/sveltekit-portfolio-forever
+bun install
+bun run dev        # → http://localhost:5173
 ```
 
-To recreate this project with the same configuration:
-
+**Push to deploy:**
 ```sh
-# recreate this project
-npx sv@0.15.3 create --template minimal --types ts --add mdsvex sveltekit-adapter="adapter:static" --no-install /data/05-25-2026/sveltekit-portfolio-forever
+git push origin master   # Vercel auto-builds; no vercel --prod needed
 ```
 
-## Developing
+> **One gotcha:** Vercel requires commit authors to be team members of *senik's playground*.
+> If you cloned fresh, run `git config user.email senik456@gmail.com && git config user.name mxzou`
+> before committing — otherwise the push succeeds but the deploy is silently blocked.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+---
 
-```sh
-npm run dev
+## In 10 minutes
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+### Stack
+
+| Layer | Tech |
+|---|---|
+| Framework | SvelteKit 2 + Svelte 5, TypeScript strict |
+| Styling | UnoCSS (app-shell layout) + CSS custom properties (design tokens) |
+| State | XState 5 machines: theme, font, command palette, highlight |
+| CMS | Sanity v3 — blog posts, works, experiments |
+| Animation | GSAP + Web Animations API |
+| Markdown | mdsvex (`/now`, `/markdown`) |
+| Deployment | `@sveltejs/adapter-vercel`, `bun` as package manager |
+
+### Pages
+
+| Route | What it is |
+|---|---|
+| `/` | Feed-style home: works list, process cycle, photo grid, now-line, CV preview |
+| `/works` | Full portfolio grid with iframe embeds at desktop viewport |
+| `/cv` | Résumé — education, experience, links |
+| `/blog` | Sanity-backed posts |
+| `/now` | mdsvex single-page: what I'm doing right now |
+| `/process` | Design/engineering process cycle emblem |
+| `/labs` | In-progress experiments landing |
+| `/experiments` | Sanity-backed experiment cards |
+| `/likes` | Are.na-synced channels: photos, videos, miscellaneous |
+| `/photography` | Photo log |
+| `/story` | Long-form narrative |
+| `/talks` | Speaking list |
+| `/books` `/movies` | Reading/watching log |
+| `/terminal` `/os` | Terminal and OS personality pages |
+| `/gallery` `/content` `/minor` | Auxiliary pages |
+| `/api/cv-request` | Server endpoint — CV gated delivery |
+| `/feed.json` `/feed.xml` | RSS/JSON feeds |
+
+### Key features
+
+- **Command palette** — `Ctrl+K` (Linux/Windows) / `Cmd+K` (Mac), or `open-command-palette` custom event. Fuzzy-searches all pages.
+- **Theme switcher** — light / full-black dark / terminal green, persisted to `localStorage`. XState machine drives `data-theme` on `:root`.
+- **Font switcher** — 3 faces (Inter, mono, slab), XState-driven, persisted.
+- **Home feed snap-scroll** — mobile only, `scroll-snap-type: y proximity` so each feed section settles into view cleanly. Desktop stays free.
+- **Research footnote** — hero tagline has a `*` button; hovering/tapping reveals current interests as a margin note.
+- **Works highlights** — rows with a highlight value ≥1 render as coloured chips (electric green → red scale) with theme-safe ink.
+- **InstitutionCard** — education entries with a `wikipedia` field show an inline hover-preview card.
+
+---
+
+## 10 minutes+
+
+### Design token architecture (OpenSpec 002 — in progress)
+
+This repo is being evolved in parallel with a **superrepo at `/data/forever`** via [OpenSpec](openspec/AGENTS.md).
+The goal: extract the design system into framework-free packages so the same tokens + primitives can be consumed
+by SvelteKit, Eleventy, Astro, and plain HTML with zero re-authoring.
+
+Current state (Phases 1 + 2 complete, Phase 3 in progress):
+
+```
+/data/forever/
+├── packages/
+│   ├── tokens/      CSS custom properties lifted from app.css :root
+│   ├── core/        XState machines + CVA variants + utils (no framework import)
+│   └── ui-lit/      Lit 3 custom elements: <x-theme-switcher>, <x-font-switcher>,
+│                    <x-command-palette>, <x-table-of-contents>, <x-button>, <x-badge>,
+│                    <x-card>, <x-tag>, <x-divider>
+└── apps/
+    └── sveltekit/   absorbed copy of this repo; thin Svelte wrappers over <x-*>
 ```
 
-## Building
+The live deployed repo (this one) ships unchanged — the superrepo is a side-by-side research track.
+See [`openspec/changes/002-lit-design-system-superrepo/tasks.md`](openspec/changes/002-lit-design-system-superrepo/tasks.md) for the full spec and phase results.
 
-To create a production version of your app:
+### Vercel deploy details
 
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-
-## Deployment
-
-This site is hosted on **Vercel** (`@sveltejs/adapter-vercel`) and served at **stussysenik.com**.
-The Vercel project (`sveltekit-portfolio-forever`, team `senik's playground`) is connected to
-this GitHub repo with `master` as the production branch — **just `git push` to `master` and it
-auto-deploys**. No `vercel --prod` needed.
-
-### ⚠️ Commits must be authored by the Vercel team email
-
-Vercel enforces "the git commit author must be a team member" on this project. If you commit with
-an email that isn't tied to a member of the `senik's playground` team, Vercel **accepts the push but
-silently refuses to build it** — the deployment sits in state `BLOCKED` (shown as `UNKNOWN` in
-`vercel ls`), production stays frozen on the last good build, and nothing errors loudly.
-
-This repo is therefore configured (repo-local) to commit as the team email:
+- Project: `sveltekit-portfolio-forever`, team: `senik's playground`
+- Production branch: `master` — push = deploy, no CLI command needed
+- `vercel ls` shows `UNKNOWN` for blocked deploys; real state requires the API:
 
 ```sh
-git config user.email senik456@gmail.com
-git config user.name  mxzou
-```
-
-If you clone fresh elsewhere, **re-run those two commands** in that copy, or your pushes won't deploy.
-
-### Diagnosing a stuck deploy
-
-`vercel ls` showing `UNKNOWN` is misleading. Check the real state via the API (uses the CLI token at
-`~/Library/Application Support/com.vercel.cli/auth.json`):
-
-```sh
-# real state + commit author of recent deploys
+# diagnose a stuck deploy
 curl -s "https://api.vercel.com/v6/deployments?projectId=$PID&teamId=$TEAM&limit=5" \
   -H "Authorization: Bearer $TOKEN"
-# block reason for a specific deploy -> look at readyStateReason / seatBlock
-curl -s "https://api.vercel.com/v13/deployments/$DEP?teamId=$TEAM" \
-  -H "Authorization: Bearer $TOKEN"
 ```
 
-A `readyStateReason` of "Git author … must have access to the team" means the author-email gate above.
+A `readyStateReason` of "Git author … must have access to the team" means the author-email gate.
+Fix: `git config user.email senik456@gmail.com`.
 
-## AI pair programming with aider
+### AI pair programming with aider
 
-This repo is configured for [aider](https://aider.chat) running Claude, via `.aider.conf.yml` (model `claude-sonnet-4-6`, diff edit format, auto-commits off, watch mode on).
-
-### One-time setup
-
-Install aider as a global [uv](https://docs.astral.sh/uv/) tool — don't use `uv init` (that scaffolds a Python project inside the repo):
+Configured via `.aider.conf.yml` — `claude-sonnet-4-6`, diff edit format, auto-commits off, watch mode on.
 
 ```sh
 uv tool install --force --python python3.12 aider-chat@latest
-```
-
-Aider calls the Anthropic API directly (it can't use a Claude Code subscription), so create a key at [console.anthropic.com](https://console.anthropic.com) and put it in a `.env` file at the repo root (gitignored; aider auto-loads it):
-
-```sh
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-### Usage
-
-From the VS Code integrated terminal, run aider with whatever file you're working on, e.g. the /now page:
-
-```sh
+# put ANTHROPIC_API_KEY=sk-ant-... in .env (gitignored)
 aider src/routes/now/+page.md
 ```
 
-Then chat your edits. Watch mode is enabled, so in code files (`.svelte`, `.ts`) you can instead leave a comment ending in `AI!` — e.g. `// center this vertically AI!` — save, and aider acts on it while you stay in the editor. For markdown pages, use the chat.
+In `.svelte`/`.ts` files, append `// AI!` to any comment and save — aider acts on it in watch mode.
+Aider does not auto-commit; review edits and commit yourself.
 
-Aider does not auto-commit (`auto-commits: false`): review its edits and commit yourself.
+### OpenSpec workflow
+
+Spec-first change management: proposals live in `openspec/changes/<id>/` before any code changes.
+Active specs: `openspec/project.md`. Completed specs move to `openspec/archive/`.
+
+### Local dev commands
+
+```sh
+bun run dev          # dev server
+bun run build        # production build (adapter-vercel)
+bun run check        # svelte-check + typecheck
+bun run preview      # preview the build locally
+```

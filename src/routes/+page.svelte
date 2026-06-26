@@ -37,20 +37,20 @@
 
 <div class="hero-row">
 	<div class="hero-text">
-		<div class="flex flex-col gap-sm">
+		<!-- First breath — the identity cluster: name, role, place read as one
+		     tight unit so the eye groups them before the statement below. -->
+		<div class="hero-identity">
 			<h1 class={heading({ level: 'hero' })}>{profile.name}</h1>
 			<!-- The tagline carries a single footnote marker. Like a paper's keywords
 			     under its abstract, the research areas live in the footnote — present
 			     but quiet, surfacing only on hover/focus/tap so they never compete
 			     with the name. (Depth belongs in a blog post, not the hero.) -->
 			<p class={`tagline ${text({ size: 'lg', weight: 'normal', family: 'mono', leading: 'snug', color: 'secondary' })}`}>{profile.taglines[0]?.text}<button type="button" class="fn-marker" aria-label="Current research interests">*</button><span class="fn-body" role="tooltip"><span class="fn-lead">currently exploring:</span>{profile.interests.join(', ')}</span></p>
+			<span class={`hero-loc ${label({ size: 'sm', color: 'subtle' })}`}>{profile.location}</span>
 		</div>
-		<div class="flex items-center gap-md pt-xs">
-			<span class={label({ size: 'sm', color: 'subtle' })}>{profile.location}</span>
-		</div>
-		<!-- The one-line bio: who, in interdisciplinary terms (liberal arts + design
-		     + engineering + …). Quiet and muted so it supports the identity above
-		     without competing with the name. -->
+		<!-- Second breath — the one-line bio: who, in interdisciplinary terms
+		     (liberal arts + design + engineering + …). Quiet and muted so it
+		     supports the identity above without competing with the name. -->
 		<p class={`hero-bio ${text({ size: 'sm', family: 'mono', color: 'muted' })}`}>{profile.shortBio}</p>
 	</div>
 	<div class="hero-donut">
@@ -188,7 +188,24 @@
 		max-width: 50ch;
 		display: flex;
 		flex-direction: column;
+		/* The single seam between the two "breaths": identity cluster ↑ / statement ↓. */
 		gap: var(--space-lg);
+	}
+	/* First breath — name/role/place set tight so they read as one block. */
+	.hero-identity {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-sm);
+	}
+	/* Place sits a hair below the role — close enough to belong to the identity,
+	   far enough to register as its own line of metadata. */
+	.hero-loc {
+		padding-top: var(--space-2xs);
+	}
+	/* Let the big display name and the role break across lines gracefully —
+	   balanced ragged edges instead of a lone orphaned word. */
+	.hero-text h1 {
+		text-wrap: balance;
 	}
 	.hero-donut {
 		flex: 1 1 280px;
@@ -206,17 +223,38 @@
 	@media (max-width: 860px) {
 		.hero-row {
 			flex-direction: column;
-			align-items: center;
+			align-items: stretch;
+			gap: var(--space-xl);
 		}
+		/* Flush-left masthead: name, role, place and statement all hang off one
+		   baseline so the multiline bio reads as clean ragged-right prose rather
+		   than the loose, hard-to-scan centered block it was. The seam between the
+		   two breaths opens up to give the statement its own beat. */
 		.hero-text {
 			max-width: 100%;
 			flex: 1 1 auto;
-			text-align: center;
+			text-align: left;
+			gap: var(--space-xl);
 		}
+		.hero-bio {
+			max-width: 100%;
+		}
+		/* The donut closes the masthead as a centered seal beneath the text. */
 		.hero-donut {
 			flex: 1 1 auto;
 			width: 100%;
 			max-width: 100%;
+			justify-content: center;
+		}
+	}
+
+	/* Below the design's small-screen floor (~340px) the display name's hard 4rem
+	   floor overflows its column. Let it track the viewport down there so the
+	   masthead never clips on ultra-narrow widths. */
+	@media (max-width: 340px) {
+		.hero-text h1 {
+			font-size: clamp(2.25rem, 12vw, 4rem);
+			line-height: 1.02;
 		}
 	}
 
@@ -226,6 +264,7 @@
 	   interaction a visible response so the marker reads as "there's more here". */
 	.tagline {
 		position: relative;
+		text-wrap: balance;
 	}
 	.fn-marker {
 		font: inherit;
@@ -312,10 +351,13 @@
 		padding: var(--space-xl) 0;
 	}
 
+	/* The statement. A slightly tighter measure than the column keeps the line
+	   length editorial; pretty wrapping avoids ragged orphans and short last
+	   lines so the run of "+ domain + domain" reads in two easy breaths. */
 	.hero-bio {
-		max-width: 50ch;
-		line-height: 1.6;
-		margin-top: var(--space-2xs);
+		max-width: 48ch;
+		line-height: 1.65;
+		text-wrap: pretty;
 	}
 
 	.works-row {

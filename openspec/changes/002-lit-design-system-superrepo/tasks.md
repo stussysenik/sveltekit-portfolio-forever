@@ -60,19 +60,99 @@ All four pass/fail criteria met (verified in a real browser against the `adapter
 
 → The seam is de-risked. Phase 2 (absorb the real app + port primitives) is unblocked.
 
-## Phase 2 — Absorb + port (separate follow-up change, gated on Phase 1)
+## Phase 2 — Absorb + port (gated on Phase 1) — ◐ CORE SLICE DONE (2026-06-26)
 
-- [ ] Move this repo in as `apps/sveltekit` (preserve Vercel adapter, Sanity, mdsvex)
-- [ ] Lift `src/lib/styles/variants.ts` → `packages/core` as semantic-CVA maps
-- [ ] Lift `src/lib/utils/*` → `packages/core`
-- [ ] Lift remaining machines (`font`, `command-palette`, `highlight`) → `packages/core`
-- [ ] Port portable primitives to `ui-lit`: Button, Badge, Card, Tag, Divider, layout atoms
-- [ ] Port re-authored chrome to `ui-lit`: `CommandPalette`, `FontSwitcher`, `TableOfContents`
-- [ ] Thin Svelte wrappers in `apps/sveltekit/lib/ui/*` for each primitive
-- [ ] Demote UnoCSS to **app-shell layout only** in `apps/sveltekit`
-- [ ] Leave native + un-centralized: PortableText renderers, `Ascii*`, `WaveformPlayer`,
-      GSAP set-pieces, `RequestCv`
-- [ ] Confirm no regression vs current deployed portfolio (visual + SSR + SEO)
+Built in the `/data/forever` superrepo (copy-in; the live deployed repo is untouched —
+"no production cutover" non-goal honoured). The live repo keeps shipping as-is.
+
+- [x] Move this repo in as `apps/sveltekit` (copy-in via rsync, excl node_modules/.git/
+      .svelte-kit/build/openspec; preserves Vercel adapter, Sanity, mdsvex). Renamed pkg
+      `@forever/sveltekit`; added `@forever/{core,tokens,ui-lit}` workspace deps.
+- [x] Lift `src/lib/styles/variants.ts` → `packages/core` (`easing`, `badge`, `card`,
+      `techLabel`, `link`). App's `$lib/styles/variants.ts` is now a thin re-export.
+- [x] Lift `src/lib/utils/*` → `packages/core` — **only the framework-free ones**
+      (`time.ts`, `overlap-detector.ts`). **Deviation from spec:** `motion.ts` was NOT
+      lifted — it imports `$app/environment` + `$lib/data/layout-config` + `gsap` and is
+      flagged experimental/temporary, so it stays native per "GSAP set-pieces stay native".
+- [x] Lift remaining machines (`font`, `command-palette`, `highlight`) → `packages/core`.
+      App's `$lib/machines/*` are now thin re-exports (single source of truth, zero call-site churn).
+- [x] Port portable primitives to `ui-lit`: `Button`, `Badge`, `Card`, `Tag`, `Divider`
+      (decorator-free Lit; semantic classes in `static styles` driven by tokens; container
+      queries; attribute+slot API). **Layout atoms not yet ported.**
+- [x] Port re-authored chrome to `ui-lit`: `CommandPalette`, `FontSwitcher`,
+      `TableOfContents` (2026-06-26). All decorator-free, token-driven, mobile-first.
+  - [x] `<x-font-switcher>` — drives `fontMachine` via `MachineController` (no `@xstate/svelte`);
+        reactive snapshot is the source of truth. 3 faces, matches source exactly.
+  - [x] `<x-command-palette>` — `$state/$effect/$derived` → Lit reactive state + lifecycle.
+        Page list is app data, passed via `.items` (kept generic). Navigation decoupled:
+        fires a cancelable `x-navigate` event (wrapper calls `goto`; raw hosts fall back to
+        `location.assign`). Window `keydown` + `open-command-palette` listeners.
+  - [x] `<x-table-of-contents>` — IntersectionObserver scroll-spy across the shadow boundary
+        (observes the page's light-DOM section ids); GSAP `snapIndicator` reimplemented with
+        WAAPI `element.animate(steps(6))` + `prefers-reduced-motion` (no GSAP in the DS, per D4).
+        Heavy UnoCSS responsive utilities → mobile-first media-query CSS; `bg-surface/92` →
+        `color-mix`. **Layout atoms: N/A** — no existing atoms to port (layout is UnoCSS
+        utilities in markup); net-new atoms deferred until a real consumer needs them.
+- [x] Thin Svelte wrappers in `apps/sveltekit/src/lib/ui/*` for each primitive (Button/
+      Badge/Card/Tag/Divider + barrel `index.ts`). App stays idiomatic Svelte.
+- [◐] Demote UnoCSS to **app-shell layout only** — tokens fully centralized (app.css `:root`
+      block + theme/font variants replaced by `@import '@forever/tokens/tokens.css'`,
+      1101→816 lines, values byte-identical). UnoCSS still drives app-shell utilities +
+      the dynamic `!important` theme-override shim; full demotion deferred.
+- [x] Leave native + un-centralized: PortableText renderers, `Ascii*`, `WaveformPlayer`,
+      GSAP set-pieces, `RequestCv`, `motion.ts` — all untouched.
+- [x] Confirm no regression — **build + typecheck + runtime visual verified** (2026-06-26):
+      see "Phase 2 result" below. Live deployed repo untouched (only this `tasks.md` changed).
+
+### Phase 2 result (2026-06-26)
+
+What's proven:
+1. ✅ **Packages build clean.** `@forever/core` and `@forever/ui-lit` both `tsc` exit 0
+   (8 + 8 modules incl. declarations).
+2. ✅ **Centralization seam type-checks with zero new errors.** `svelte-check` on the
+   absorbed app: 3 errors / 13 warnings, and **all 3 errors are pre-existing app issues**
+   (`@portabletext/types` hoist resolution ×2 + an implicit-`any` in `sanity/math.server.ts`),
+   none from `@forever/*`, the machine/variant/util re-exports, or the wrappers.
+3. ✅ **Full production build (incl. SSR server bundle) compiles** consuming all three
+   `@forever/*` packages — token `@import`, machine/variant/util re-exports, and the Lit
+   wrappers all resolve. `vite build` → `✓ built in ~15s`; `.svelte-kit/output/server` +
+   `client` artifacts produced.
+4. ⚠️ **One env blocker, not a DS issue:** `adapter-vercel` aborts post-compile with
+   "Unsupported Node.js version: v23.8.0" (it accepts 20/22/24). Build with Node 22/24, or
+   pin a runtime in the adapter config, to produce a deployable Vercel bundle.
+
+The expensive, re-authored-every-rebuild layer (tokens + machines + variants + utils + chrome)
+is now centralized and consumed.
+
+### Phase 2 result — chrome ports + runtime visual (2026-06-26, addendum)
+
+5. ✅ **All three chrome elements build clean** (`tsc` exit 0) and the absorbed app still
+   type-checks with **zero new errors/warnings from the ports** — same 3 pre-existing
+   Sanity/`@portabletext` errors, none from the new chrome or wrappers.
+6. ✅ **Runtime visual verified in a real browser** (vite dev, throwaway `_ds-probe` route,
+   since removed). Command palette opens (Cmd+K / `open-command-palette`), renders all 17
+   items + refs + backdrop blur; font switcher matches the native one; ToC scroll-spy
+   highlights the active section.
+7. ✅ **Mobile-first, verified across widths.** ToC: floating pill <1200px, fixed right rail
+   ≥1200px (reveals on scroll). Command palette: refs hidden <640px, shown ≥640px. Base
+   styles are mobile; min-width breakpoints scale up (same posture as `tokens.css`).
+8. 🐞→✅ **Found & fixed a real CSS bug** surfaced only at runtime: `container-type: inline-size`
+   on shrink-to-fit inline hosts (`<x-button>`, `<x-font-switcher>`, `<x-theme-switcher>`)
+   applies inline-size containment → the host computes its own width as if empty → **collapses
+   to 0** (button host was 0px wide while its inner button was 75px). Removed `container-type`
+   from those hosts (buttons size to content; responsive padding is now a mobile-first media
+   query). **Kept it only on `<x-card>`** — block-level → definite inline size from its column,
+   so the container query is correct there (the one legit use). CSS audit otherwise clean:
+   no scattered `clamp()` (fluid type lives once in tokens), `vh` only for the ToC panel cap,
+   `color-mix` for translucency.
+
+⚠️ Env blocker unchanged: `adapter-vercel` rejects Node v23.8.0 (use 20/22/24). And the
+absorbed copy has no `.env`, so Sanity-driven pages render empty locally — content is intact
+in Sanity + the live deployment, not lost. Chrome is incorporated **alongside** native (Lit
+wrappers available in `$lib/ui`; the flagship keeps its native chrome — no rip-replace).
+
+Still open (Phase 3): wire a second consumer (eleventy/astro) to consume `tokens` + `ui-lit`
+raw, proving zero-re-authoring portability.
 
 ## Phase 3 — Second consumer (validates the whole thesis)
 
