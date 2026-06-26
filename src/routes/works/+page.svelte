@@ -12,12 +12,13 @@
         // auth wall) — so they skip the embed entirely and show a clean launch
         // panel instead of a dead login screenshot.
         launch?: boolean;
-        // `embedScale` renders the iframe at a wider *logical* viewport, then
-        // scales it down to fit the tile (e.g. 0.4 → a 2.5×-wider viewport).
-        // Use it for apps whose desktop layout has multiple columns that would
-        // otherwise collapse to one in a narrow tile — so the preview shows the
-        // whole composition (both left and right sections) rather than a sliver.
-        embedScale?: number;
+        // `viewport` overrides the logical render width (in px) for one tile.
+        // Every embed renders at EMBED_VIEWPORT (1280, a standard desktop) and
+        // is uniformly scaled to fill the 16:10 tile via container units — so
+        // every preview shows the same full desktop composition, framed
+        // identically at every screen size. Only set this for the rare app whose
+        // composition reads better wider/narrower than the 1280 default.
+        viewport?: number;
         // `hidden` keeps the entry in the source list but pulls it from the
         // rendered grid — used to temporarily pull a tile without deleting its
         // config. Flip back to false (or drop the flag) to restore it.
@@ -76,10 +77,6 @@
             title: "Untangle your problem",
             url: "https://uyr-problem.vercel.app",
             category: "tool",
-            // Two-column desktop layout (intro/left + input stream/right) that
-            // collapses in a narrow tile — render it at a wider viewport so both
-            // sections show in the preview.
-            embedScale: 0.4,
         },
         {
             title: "checklisting..",
@@ -89,13 +86,10 @@
         {
             title: "PH-213 physics course visualizations",
             // Root = the Waves tab: animated red/blue/green superposition curves
-            // (the most dynamic of the three sims — it moves in the tile). Render
-            // at a wider logical viewport (~1120px via embedScale) so the wave
-            // canvas fills the frame instead of the header/intro text wall that
-            // dominates a narrow 16:10 viewport.
+            // (the most dynamic of the three sims — it moves in the tile). The
+            // default 1280 desktop viewport shows the wave canvas in full.
             url: "https://ph213.vercel.app",
             category: "science",
-            embedScale: 0.5,
         },
         {
             title: "creative block flashcard",
@@ -112,6 +106,39 @@
     // The grid renders only the visible tiles; `hidden` entries stay in the
     // source list above (config intact) but are pulled from display.
     const visibleProjects = projects.filter((p) => !p.hidden);
+
+    // One rule, no exceptions: every embed renders at a fixed logical desktop
+    // viewport, then scales uniformly to fill its 16:10 tile. The result is the
+    // *same full desktop composition*, framed identically at every screen size —
+    // instead of each iframe rendering at the tile's own width and collapsing to
+    // a different (mobile-ish) layout per breakpoint. 1280×800 is exactly 16:10,
+    // so the scaled frame fills the tile with no letterboxing.
+    const EMBED_VIEWPORT = 1280;
+
+    function embedStyle(project: Project): string {
+        const w = project.viewport ?? EMBED_VIEWPORT;
+        const h = Math.round((w * 10) / 16);
+        // The scale ratio (tile width ÷ logical width) is supplied per-tile by
+        // the `frameScale` action below as --embed-scale. CSS scale() needs a
+        // unitless number, which container-query units can't provide — so a
+        // ResizeObserver measures the tile and writes the ratio directly.
+        return `width:${w}px;height:${h}px;transform:scale(var(--embed-scale,${(420 / w).toFixed(4)}));transform-origin:top left;`;
+    }
+
+    // Keep every embed framed to its tile: measure the tile's width and write
+    // (width ÷ logical viewport) as --embed-scale, which the iframe transform
+    // reads. Re-runs on any resize, so the frame stays perfect at every width.
+    function frameScale(node: HTMLElement, viewport: number) {
+        const update = () =>
+            node.style.setProperty(
+                "--embed-scale",
+                String(node.clientWidth / viewport),
+            );
+        const ro = new ResizeObserver(update);
+        ro.observe(node);
+        update();
+        return { destroy: () => ro.disconnect() };
+    }
 
     // Controlled, chronological loading: tiles reveal strictly in order,
     // top-to-bottom. Only the tile at `gate` (and everything before it) is
@@ -167,7 +194,8 @@
         {#each visibleProjects as project, i}
             <div class="flex flex-col gap-sm">
                 <div
-                    class="relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
+                    use:frameScale={project.viewport ?? EMBED_VIEWPORT}
+                    class="embed-frame relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
                 >
                     {#if project.launch}
                         <!-- Launch panel: can't be framed or screenshotted, so
@@ -210,10 +238,8 @@
                                 loading="lazy"
                                 sandbox="allow-scripts allow-same-origin"
                                 referrerpolicy="strict-origin-when-cross-origin"
-                                class="absolute inset-0 w-full h-full border-none pointer-events-none"
-                                style={project.embedScale
-                                    ? `width:${100 / project.embedScale}%;height:${100 / project.embedScale}%;transform:scale(${project.embedScale});transform-origin:top left;`
-                                    : undefined}
+                                class="absolute inset-0 border-none pointer-events-none"
+                                style={embedStyle(project)}
                                 onload={() => settle(i)}
                                 onerror={() => fail(i)}
                                 tabindex="-1"
