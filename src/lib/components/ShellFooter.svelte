@@ -1,10 +1,14 @@
 <script lang="ts">
-	import ThemeSwitcher from './ThemeSwitcher.svelte';
-	import FontSwitcher from './FontSwitcher.svelte';
+	import { onMount } from 'svelte';
 
 	let { currentPath = '' }: { currentPath?: string } = $props();
 
 	const route = $derived(currentPath && currentPath !== '/' ? currentPath : '/home');
+
+	onMount(() => {
+		import('$lib/components/ui/x-theme-switcher');
+		import('$lib/components/ui/x-font-switcher');
+	});
 
 	function openPalette() {
 		if (typeof window !== 'undefined') {
@@ -31,8 +35,8 @@
 			<span class="dot" aria-hidden="true"></span><span class="status-label">available</span>
 		</span>
 		<!-- <span class="divider" aria-hidden="true">·</span> -->
-		<ThemeSwitcher />
-		<FontSwitcher />
+		<x-theme-switcher></x-theme-switcher>
+		<x-font-switcher></x-font-switcher>
 		<span class="byline">@2026 STÜSSY SENIK</span>
 	</div>
 </footer>

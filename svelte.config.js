@@ -26,7 +26,7 @@ const config = {
 		runes: ({ filename }) => filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 	},
 	kit: {
-		adapter: adapter(),
+		adapter: adapter({ runtime: 'nodejs22.x' }),
 		prerender: {
 			// /blog/[slug] is data-driven (Sanity CMS + local markdown). A build
 			// with no CMS data and no publishable markdown yields an empty feed,
