@@ -17,4 +17,4 @@ Conventions mirror ~/dev/mymind-clone-web/openspec (numbered changes, status hea
   native SSR). Gated on a `ThemeSwitcher` proof slice. **Accepted — Phase 1 proof PASSED**
   (2026-06-25); superrepo built at `/data/forever`, Phase 2 (absorb this app) unblocked.
 - `changes/003-lit-migration-live-repo/` — incrementally migrate Svelte core UI components
-  (`ThemeSwitcher`, `FontSwitcher`) into Lit Web Components within the live repo. **Active.**
+  (`ThemeSwitcher`, `FontSwitcher`) into Lit Web Components within the live repo. **Completed.**
