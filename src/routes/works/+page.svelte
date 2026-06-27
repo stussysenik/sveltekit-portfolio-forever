@@ -178,6 +178,7 @@
     let workColors = $state<Record<string, string>>({});
 
     onMount(() => {
+        import('$lib/components/ui/x-badge');
         workColors = convex.getWorkColors();
         const handleUpdate = (e: Event) => {
             workColors = (e as CustomEvent).detail;
@@ -302,10 +303,7 @@
                         })}>{project.title}</span
                     >
                     {#if project.category}
-                        <span
-                            class={`${label({ size: "2xs", color: "subtle" })} lowercase`}
-                            >{project.category}</span
-                        >
+                        <x-badge>{project.category}</x-badge>
                     {/if}
                 </div>
             </div>
