@@ -70,6 +70,8 @@ git push origin master   # Vercel auto-builds; no vercel --prod needed
 - **Research footnote** — hero tagline has a `*` button; hovering/tapping reveals current interests as a margin note.
 - **Works highlights** — rows with a highlight value ≥1 render as coloured chips (electric green → red scale) with theme-safe ink.
 - **InstitutionCard** — education entries with a `wikipedia` field show an inline hover-preview card.
+- **Time & Backend Utilities** — Integration-ready `Temporal` API utilities for exact, timezone-aware dates, plus Convex client configuration mapping.
+- **Agentic Capabilities** — A local Model Context Protocol (`mcp.json`) configuration providing deterministic terminal and file-system capabilities to AI agents directly within the workspace.
 
 ---
 
