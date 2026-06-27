@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { onMount } from "svelte";
+    import { convex } from "$lib/utils/convex";
     import { profile } from "$lib/data/content";
     import { heading, text, label } from "$lib/styles/typography";
 
@@ -172,6 +174,17 @@
         const t = setTimeout(() => settle(active), delay);
         return () => clearTimeout(t);
     });
+
+    let workColors = $state<Record<string, string>>({});
+
+    onMount(() => {
+        workColors = convex.getWorkColors();
+        const handleUpdate = (e: Event) => {
+            workColors = (e as CustomEvent).detail;
+        };
+        window.addEventListener('convex:update', handleUpdate);
+        return () => window.removeEventListener('convex:update', handleUpdate);
+    });
 </script>
 
 <svelte:head>
@@ -196,6 +209,7 @@
                 <div
                     use:frameScale={project.viewport ?? EMBED_VIEWPORT}
                     class="embed-frame relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
+                    style={workColors[project.title] ? `border-color: ${workColors[project.title]}; box-shadow: 0 0 12px ${workColors[project.title]}55;` : ''}
                 >
                     {#if project.launch}
                         <!-- Launch panel: can't be framed or screenshotted, so

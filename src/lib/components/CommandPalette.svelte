@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { text, label } from '$lib/styles/typography';
+	import { works } from '$lib/data/works';
+	import { changeWorkColorWorkflow } from '$lib/utils/temporal';
 
 	interface PaletteItem {
 		id: string;
@@ -8,7 +10,31 @@
 		detail: string;
 		href?: string;
 		refs?: string[];
+		action?: () => void;
 	}
+
+	// Preset colors for the work card customization
+	const PRESET_COLORS = [
+		{ name: 'orange', value: '#ff8c00' },
+		{ name: 'blue', value: '#007acc' },
+		{ name: 'green', value: '#22c55e' },
+		{ name: 'purple', value: '#a855f7' },
+		{ name: 'pink', value: '#ec4899' },
+		{ name: 'reset', value: '' }
+	];
+
+	// Create dynamic color palette items
+	const colorItems: PaletteItem[] = works.flatMap(work =>
+		PRESET_COLORS.map(color => ({
+			id: `color-${work.slug}-${color.name}`,
+			label: `🎨 Set ${work.title} color to ${color.name}`,
+			detail: `Change card accent border/shadow to ${color.name || 'default'} (Temporal Workflow)`,
+			action: async () => {
+				close();
+				await changeWorkColorWorkflow(work.title, color.value);
+			}
+		}))
+	);
 
 	const pages: PaletteItem[] = [
 		{ id: 'home', label: 'Home', detail: '/', href: '/' },
@@ -79,6 +105,7 @@
 					e.preventDefault();
 					const item = items[selectedIndex];
 					if (item?.href) { close(); goto(item.href); }
+					else if (item?.action) { item.action(); }
 					return;
 				}
 			}
@@ -95,7 +122,7 @@
 
 	let items = $derived(
 		query
-			? pages.filter(p =>
+			? [...pages, ...colorItems].filter(p =>
 				p.label.toLowerCase().includes(query.toLowerCase()) ||
 				p.detail.toLowerCase().includes(query.toLowerCase()) ||
 				p.id.toLowerCase().includes(query.toLowerCase()) ||
@@ -123,7 +150,7 @@
 				{#each items as item, i}
 					<li>
 						<button
-							onclick={() => { close(); if (item.href) goto(item.href); }}
+							onclick={() => { close(); if (item.href) { goto(item.href); } else if (item.action) { item.action(); } }}
 							class="palette-item"
 							class:selected={i === selectedIndex}
 						>

@@ -27,7 +27,7 @@
 		{ href: '/process', label: 'process', show: true },
 		{ href: '/works', label: 'works', show: true },
 		...(layoutConfig.showTalks ? [{ href: '/talks', label: 'talks', show: false }] : []),
-		{ href: '/blog', label: 'blog', show: true },
+		{ href: '/blog', label: 'blog', show: false },
 		{
 			href: '/likes',
 			label: 'likes',
@@ -40,7 +40,6 @@
 		{ href: '/terminal', label: 'terminal', show: false }
 	].filter((item) => item.show !== false);
 
-	let socialExpanded = $state(false);
 	let likesExpanded = $state(false);
 	// Viewport coords for the likes dropdown — rendered fixed so it escapes the
 	// nav strip's overflow clipping.
@@ -66,10 +65,6 @@
 		if (navEl) ro.observe(navEl);
 		return () => ro.disconnect();
 	});
-
-	function toggleSocial() {
-		socialExpanded = !socialExpanded;
-	}
 
 	function toggleLikes(e: MouseEvent) {
 		likesExpanded = !likesExpanded;
@@ -126,7 +121,11 @@
 							</button>
 						</span>
 					{:else}
-						<a href={item.href} class="shell-nav-link" class:active={isActive(item.href)}>
+						<a
+							href={item.href}
+							class="shell-nav-link"
+							class:active={isActive(item.href)}
+						>
 							{item.label}
 						</a>
 					{/if}
@@ -154,17 +153,13 @@
 				{/if}
 			{/each}
 
-			<button onclick={toggleSocial} aria-expanded={socialExpanded} aria-label="Social links" class="shell-social-toggle">
-				{socialExpanded ? '×' : '@'}
-			</button>
-
-			{#if socialExpanded}
-				<nav class="shell-social-drop" aria-label="Social">
-					{#each socialLinks as link}
-						<a href={link.url} target="_blank" rel="noopener" class="shell-social-link">{link.label}</a>
-					{/each}
-				</nav>
-			{/if}
+			<div class="shell-social-actions" aria-label="Social links">
+				{#each socialLinks.filter(l => l.label.toLowerCase() === 'github') as link}
+					<a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label} class="shell-social-icon-btn">
+						<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+					</a>
+				{/each}
+			</div>
 		</div>
 	</div>
 </header>
@@ -301,57 +296,32 @@
 		color: var(--color-text-subtle);
 	}
 
-	.shell-social-toggle {
+	.shell-social-actions {
+		display: flex; align-items: center; gap: var(--space-xs);
+		margin-left: var(--space-xs);
+	}
+	.shell-social-icon-btn {
 		display: flex; align-items: center; justify-content: center;
-		width: 22px; height: 22px; flex-shrink: 0;
-		font-family: var(--font-mono); font-size: var(--font-size-xs);
-		font-weight: 600; color: var(--color-text-secondary);
-		background: transparent; border: 1px solid var(--border-color-strong);
-		border-radius: var(--radius-sm); cursor: pointer;
+		width: 24px; height: 24px; flex-shrink: 0;
+		color: var(--color-text-secondary);
+		border-radius: var(--radius-sm);
+		text-decoration: none; outline: none;
 		-webkit-tap-highlight-color: transparent;
 		transition:
 			color var(--duration-fast) var(--easing),
-			border-color var(--duration-fast) var(--easing),
+			background-color var(--duration-fast) var(--easing),
 			transform var(--duration-fast) var(--easing-out);
 	}
-	.shell-social-toggle:active { transform: scale(0.9); }
-	.shell-social-toggle:hover, .shell-social-toggle[aria-expanded="true"] {
-		color: var(--color-highlight); border-color: var(--color-highlight);
+	.shell-social-icon-btn:hover, .shell-social-icon-btn:focus-visible {
+		color: var(--color-highlight); background-color: var(--color-bg-alt);
 	}
-
-	.shell-social-drop {
-		display: flex; flex-direction: column; position: absolute;
-		top: calc(100% + var(--space-xs)); right: 0; padding: var(--space-xs);
-		z-index: 200; border-radius: var(--radius-sm);
-		background: var(--color-bg); border: 1px solid var(--border-color);
-		box-shadow: var(--shadow-md); gap: 1px; min-width: 140px;
-		/* This one is anchored to the @ toggle on the right. */
-		transform-origin: top right;
-		transition:
-			opacity var(--duration-fast) var(--easing-out),
-			transform var(--duration-fast) var(--easing-out);
-		@starting-style {
-			opacity: 0;
-			transform: scale(0.96) translateY(-2px);
-		}
-	}
-	.shell-social-link {
-		display: block; width: 100%;
-		font-family: var(--font-mono); font-size: var(--font-size-xs);
-		font-weight: 500; color: var(--color-text-muted);
-		padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-xs);
-		transition:
-			color var(--duration-fast) var(--easing),
-			background-color var(--duration-fast) var(--easing);
-		text-decoration: none; white-space: nowrap;
-	}
-	.shell-social-link:hover { background: var(--color-bg-alt); color: var(--color-highlight); }
+	.shell-social-icon-btn:active { transform: scale(0.92); }
 
 	@media (prefers-reduced-motion: reduce) {
 		/* Keep the color/opacity feedback, drop the movement: no glyph spin,
 		   no dropdown slide — they appear in place instead. */
 		.shell-nav-caret-glyph { transition: none; }
-		.shell-likes-drop, .shell-social-drop {
+		.shell-likes-drop {
 			transition: opacity var(--duration-fast) var(--easing-out);
 			@starting-style { transform: none; }
 		}
