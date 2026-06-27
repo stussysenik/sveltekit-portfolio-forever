@@ -64,8 +64,8 @@ git push origin master   # Vercel auto-builds; no vercel --prod needed
 ### Key features
 
 - **Command palette** — `Ctrl+K` (Linux/Windows) / `Cmd+K` (Mac), or `open-command-palette` custom event. Fuzzy-searches all pages.
-- **Theme switcher** — light / full-black dark / terminal green, persisted to `localStorage`. XState machine drives `data-theme` on `:root`.
-- **Font switcher** — 3 faces (Inter, mono, slab), XState-driven, persisted.
+- **Theme switcher** — light / full-black dark / terminal green, persisted to `localStorage`. XState machine wrapped in a **Lit Web Component** (`<x-theme-switcher>`) drives `data-theme` on `:root`.
+- **Font switcher** — 3 faces (Inter, mono, slab), XState-driven, persisted via a **Lit Web Component** (`<x-font-switcher>`).
 - **Home feed snap-scroll** — mobile only, `scroll-snap-type: y proximity` so each feed section settles into view cleanly. Desktop stays free.
 - **Research footnote** — hero tagline has a `*` button; hovering/tapping reveals current interests as a margin note.
 - **Works highlights** — rows with a highlight value ≥1 render as coloured chips (electric green → red scale) with theme-safe ink.
@@ -97,8 +97,8 @@ Current state (Phases 1 + 2 complete, Phase 3 in progress):
     └── sveltekit/   absorbed copy of this repo; thin Svelte wrappers over <x-*>
 ```
 
-The live deployed repo (this one) ships unchanged — the superrepo is a side-by-side research track.
-See [`openspec/changes/002-lit-design-system-superrepo/tasks.md`](openspec/changes/002-lit-design-system-superrepo/tasks.md) for the full spec and phase results.
+The live deployed repo (this one) previously shipped unchanged, but via **OpenSpec 003**, the Lit Web Component primitives (`<x-theme-switcher>`, `<x-font-switcher>`, `<x-badge>`) have been integrated directly into the live SvelteKit app, achieving the hybrid framework-agnostic architecture.
+See [`openspec/changes/003-lit-migration-live-repo/tasks.md`](openspec/changes/003-lit-migration-live-repo/tasks.md) for the active Lit migration tasks and phase results.
 
 ### Vercel deploy details
 
