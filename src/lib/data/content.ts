@@ -421,7 +421,7 @@ export const works: Entry[] = [
     links: [
       {
         label: "cooking",
-        url: "https://uyr-problem.vercel.app",
+        url: "https://reflex-untangle-your-problem.onrender.com/",
       },
     ],
     featured: "cloud",
