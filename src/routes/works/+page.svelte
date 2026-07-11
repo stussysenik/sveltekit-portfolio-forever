@@ -29,6 +29,15 @@
 
     const projects: Project[] = [
         {
+            title: "FYOA: Find your own answer",
+            // guest.* is an unauthenticated, sidebar-hidden preview that sends CSP
+            // frame-ancestors allowing this portfolio to embed it live (no login
+            // wall, no X-Frame-Options block) — so it renders as a live iframe
+            // showing the real answer-engine landing, not a static screenshot.
+            url: "https://guest.perplexica.stussysenik.com",
+            category: "personal software",
+        },
+        {
             title: "clean typewriter",
             url: "https://clean-writer.vercel.app",
             category: "tool",
@@ -42,16 +51,6 @@
             title: "AR dance game filter",
             url: "https://bboy-filter.vercel.app",
             category: "AR/XR",
-            hidden: true, // temporarily pulled from /works
-        },
-        {
-            title: "FYOA: Find your own answer",
-            url: "https://perplexica.stussysenik.com",
-            category: "music",
-            // GitHub-auth-gated + sends X-Frame-Options: DENY, so it can be
-            // neither framed nor screenshotted into anything but a login wall.
-            // Show a clean launch panel rather than a dead auth screenshot.
-            launch: true,
             hidden: true, // temporarily pulled from /works
         },
         {
