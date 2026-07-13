@@ -294,6 +294,9 @@ a) Building platforms & systems that enable creation, encourage tinkering while 
 
 b) Designing novel, effective interactive experiences that challenge the status quo`,
   interests: [
+    // "SwiftUI",
+    // "React",
+    // "Unreal Engine"
     // "spatial OS",
     // "sports computer vision", 
     // "generative user interfaces",

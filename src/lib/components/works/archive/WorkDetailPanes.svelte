@@ -1,12 +1,10 @@
 <script lang="ts">
-    // EXPERIMENTAL PROTOTYPE — design exploration for OpenSpec change 001
-    // (works-interaction-prototypes). NOT used by canonical /works. Safe to delete
-    // along with the rest of src/lib/components/works-lab/.
-    //
-    // The detail UI shared by every prototype: live interactive site (left) + artist
-    // statement (right). Layout-agnostic — fills its container; the parent sizes it.
+    // The /works detail UI: live interactive site (left) + authored layer
+    // (right). Every work renders the same four blocks — statement, research,
+    // materials, impact — so a reviewer always finds each answer in the same
+    // place. Layout-agnostic — fills its container; the parent sizes it.
     import type { Work } from "$lib/data/works";
-    import { heading, text, label, techLabel } from "$lib/styles/typography";
+    import { heading, text, label } from "$lib/styles/typography";
 
     interface Props {
         work: Work;
@@ -22,7 +20,7 @@
     <!-- Live, interactive site -->
     <div class="relative rounded-md overflow-hidden border border-color bg-bg-alt min-h-[15rem] h-full">
         {#if work.embed === "iframe"}
-            <!-- Skeleton sits behind so a CSP-blocked frame (e.g. BYOA on localhost) isn't a void. -->
+            <!-- Skeleton sits behind so a CSP-blocked frame isn't a void. -->
             <div class="absolute inset-0 flex items-center justify-center">
                 <span class={label({ size: "2xs", color: "subtle", upper: true })}>loading live demo…</span>
             </div>
@@ -49,7 +47,7 @@
         {/if}
     </div>
 
-    <!-- Statement -->
+    <!-- Authored layer -->
     <div class="flex flex-col gap-lg lg:overflow-y-auto pr-xs">
         <div class="flex flex-col gap-xs">
             <h2 class={heading({ level: "page" })}>{work.title}</h2>
@@ -82,19 +80,30 @@
         {#if work.materials?.length}
             <section class="flex flex-col gap-sm">
                 <h3 class={label({ size: "2xs", color: "accent", upper: true })}>Materials</h3>
-                <div class="flex flex-wrap gap-xs">
-                    {#each work.materials as m}
-                        <span class={techLabel()}>{m}</span>
-                    {/each}
-                </div>
+                <!-- Editorial register: quiet mono text, not pills. -->
+                <p class="font-mono text-2xs uppercase tracking-wide text-text-muted">
+                    {work.materials.join("  ·  ")}
+                </p>
             </section>
         {/if}
+
+        <section class="flex flex-col gap-sm">
+            <h3 class={label({ size: "2xs", color: "accent", upper: true })}>Impact</h3>
+            {#if work.impact}
+                <p class={`${text({ size: "sm", color: "secondary", leading: "relaxed" })} measure-wide`}>{work.impact}</p>
+            {:else}
+                <!-- Unauthored slot — visible placeholder, never invented copy. -->
+                <p class={`${text({ size: "sm", color: "muted", leading: "relaxed" })} measure-wide italic opacity-60`}>
+                    [ impact — one concrete line of outcome, yours to write ]
+                </p>
+            {/if}
+        </section>
 
         {#if work.media?.length}
             <section class="flex flex-col gap-sm">
                 <h3 class={label({ size: "2xs", color: "accent", upper: true })}>Media</h3>
                 <div class="grid grid-cols-2 gap-sm">
-                    {#each work.media as md}
+                    {#each work.media as md (md.src)}
                         <figure class="flex flex-col gap-2xs m-0">
                             {#if md.type === "video"}
                                 <video src={md.src} poster={md.poster} controls playsinline class="w-full rounded-sm border border-subtle">

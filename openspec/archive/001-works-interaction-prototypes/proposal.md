@@ -101,3 +101,13 @@ All live under `/works/lab/*`, share `works.ts`, and reuse the grid. Each is one
 
 Shared components (~2) + 5 prototype routes + 1 index + README. Estimate ~150–220k
 tokens for a careful, verified build. Spec-first keeps it from ballooning.
+
+## Decision (2026-07-14) — ARCHIVED
+
+**Winner: morph (bottom rail).** Promoted to canonical `/works` as
+`src/routes/works/[[slug]]/+page.svelte` + `src/lib/components/works/`
+(WorksGrid / WorkDetailPanes / MorphView), with URL-driven selection
+(`/works/<slug>` shareable + prerendered via real card links), ←/→ sibling
+navigation, and a standardized per-work skeleton (one-liner + stack chips on
+cards; statement · research · materials · impact in detail). Lab deleted per
+the removal plan in the works-lab README.
