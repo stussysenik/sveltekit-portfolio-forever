@@ -12,6 +12,9 @@
 	import { highlightMachine } from '$lib/machines/highlight';
 	import { overlapDetector } from '$lib/utils/overlap-detector';
 	import { flickerLink } from '$lib/utils/motion';
+	import WipBanner from '$lib/components/WipBanner.svelte';
+	import Lenis from 'lenis';
+	import { gsap } from 'gsap';
 
 	let { children } = $props();
 
@@ -19,6 +22,17 @@
 	let mounted = $state(false);
 
 	onMount(() => {
+		const lenis = new Lenis({
+			lerp: 0.08, // Physics-based smoothing (lower = smoother)
+			smoothWheel: true,
+			autoRaf: false
+		});
+
+		gsap.ticker.add((time) => {
+			lenis.raf(time * 1000);
+		});
+		gsap.ticker.lagSmoothing(0);
+
 		mounted = true;
 		useMachine(highlightMachine);
 
@@ -34,7 +48,11 @@
 			if (external) flickerLink(anchor);
 		};
 		document.addEventListener('click', onClick, true);
-		return () => document.removeEventListener('click', onClick, true);
+		return () => {
+			lenis.destroy();
+			gsap.ticker.remove((time) => lenis.raf(time * 1000));
+			document.removeEventListener('click', onClick, true);
+		};
 	});
 
 	$effect(() => {
@@ -73,6 +91,8 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>
 
+<WipBanner />
+
 <CommandPalette />
 
 <ShellHeader {currentPath} />
@@ -85,7 +105,7 @@
 
 <style>
 	.shell-main {
-		padding-top: var(--space-4xl);
+		padding-top: calc(var(--space-4xl) + var(--wip-banner-height, 0px));
 		padding-bottom: 100px;
 		min-height: 100vh;
 	}

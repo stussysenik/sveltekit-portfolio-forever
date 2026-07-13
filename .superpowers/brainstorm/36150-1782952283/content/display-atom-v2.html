@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>works — display atom</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --space-2xs: 0.125rem; --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem; --space-3xl: 4rem;
+  --section-gap: var(--space-3xl);
+  --font-size-3xs: clamp(0.5625rem, 0.5rem + 0.15vw, 0.625rem);
+  --font-size-2xs: clamp(0.625rem, 0.58rem + 0.2vw, 0.75rem);
+  --font-size-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  --font-size-sm: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+  --font-size-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --font-size-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --font-size-2xl: clamp(1.75rem, 1.4rem + 1.25vw, 2.5rem);
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --color-bg: oklch(0.985 0.002 80);
+  --color-bg-alt: oklch(0.970 0.002 80);
+  --color-surface: #fff;
+  --color-text: oklch(0.145 0.005 285);
+  --color-text-secondary: oklch(0.365 0.005 285);
+  --color-text-muted: oklch(0.485 0.005 285);
+  --color-text-subtle: oklch(0.670 0.005 285);
+  --color-accent: oklch(0.546 0.245 264);
+  --border-color: oklch(0.910 0.002 80);
+  --radius-sm: 4px; --radius-md: 8px;
+  --shadow-sm: 0 1px 3px hsl(220,15%,15%,0.03);
+  --lh-relaxed: 1.7; --ls-normal: -0.011em; --ls-widest: 0.15em; --ls-wider: 0.08em;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-family: var(--font-sans); font-size:16px; color:var(--color-text); background:var(--color-bg); -webkit-font-smoothing:antialiased; letter-spacing:var(--ls-normal); }
+body { max-width: 1080px; margin:0 auto; padding: var(--space-2xl) var(--space-xl) var(--space-3xl); }
+
+/* companion chrome — kept minimal, in-system */
+.q-title { font-size: var(--font-size-lg); font-weight:600; letter-spacing:-0.025em; margin-bottom: var(--space-xs); }
+.q-sub { font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: var(--lh-relaxed); max-width:65ch; margin-bottom: var(--space-2xl); }
+.q-sub code { font-family:var(--font-mono); font-size: var(--font-size-xs); background:var(--color-bg-alt); padding:1px 5px; border-radius:var(--radius-sm); }
+
+.cards { display:flex; flex-direction:column; gap: var(--space-2xl); }
+.card { border:1px solid var(--border-color); border-radius: var(--radius-md); background: var(--color-surface); cursor:pointer; transition: border-color 120ms, box-shadow 120ms; overflow:hidden; }
+.card:hover { box-shadow: 0 4px 16px hsl(220,15%,15%,0.06); }
+.card.selected { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.card-label { display:flex; align-items:baseline; gap:var(--space-sm); padding: var(--space-md) var(--space-lg); border-bottom:1px solid var(--border-color); background:var(--color-bg-alt); }
+.card-label .opt { font-family:var(--font-mono); font-size:var(--font-size-2xs); text-transform:uppercase; letter-spacing:var(--ls-wider); color:var(--color-accent); font-weight:500; }
+.card-label h3 { font-size: var(--font-size-sm); font-weight:600; letter-spacing:-0.025em; }
+.card-label .meta { margin-left:auto; font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); }
+.card-note { padding: var(--space-md) var(--space-lg); font-size: var(--font-size-xs); color: var(--color-text-secondary); line-height:var(--lh-relaxed); border-top:1px solid var(--border-color); }
+.tokens { font-family:var(--font-mono); font-size:var(--font-size-3xs); color:var(--color-text-subtle); padding: var(--space-sm) var(--space-lg); border-top:1px solid var(--border-color); background:var(--color-bg-alt); letter-spacing:0; }
+
+/* ======== the real /works design language ======== */
+.mock { padding: var(--space-xl) var(--space-lg); background: var(--color-bg); }
+.sec-head { display:flex; align-items:baseline; gap: var(--space-sm); margin-bottom: var(--space-xl); padding-bottom: var(--space-sm); border-bottom:1px solid var(--border-color); }
+.sec-head .diamond { color: var(--color-accent); font-size: var(--font-size-sm); }
+.sec-head h1 { font-size: var(--font-size-xs); font-weight:600; letter-spacing: var(--ls-widest); text-transform:uppercase; }
+.sec-head .count { margin-left:auto; font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); }
+
+.works-grid { display:grid; grid-template-columns:1fr 1fr; gap: var(--space-xl); }
+.proj { display:flex; flex-direction:column; gap: var(--space-sm); }
+.proj-frame { position:relative; aspect-ratio:16/10; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-color); background:var(--color-surface); box-shadow:var(--shadow-sm); }
+.proj-frame .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); }
+.proj-meta { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-sm); padding:0 var(--space-xs); }
+.proj-meta .t { font-size: var(--font-size-sm); font-weight:500; }
+.proj-meta .c { font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); text-transform:lowercase; }
+.proj-sum { padding:0 var(--space-xs); font-size:var(--font-size-xs); color:var(--color-text-secondary); line-height:var(--lh-relaxed); }
+
+/* expanded spec sheet (A: inline / B: own page) */
+.sheet { border-top:1px solid var(--border-color); margin-top:var(--space-sm); padding: var(--space-md) var(--space-xs) 0; display:flex; flex-direction:column; gap: var(--space-md); }
+.sheet .slabel { font-family:var(--font-mono); font-size:var(--font-size-3xs); letter-spacing:var(--ls-wider); text-transform:uppercase; color:var(--color-text-subtle); margin-bottom:var(--space-xs); }
+.sheet .narr { list-style:none; display:flex; flex-direction:column; gap:var(--space-xs); }
+.sheet .narr li { font-size:var(--font-size-xs); color:var(--color-text-secondary); line-height:var(--lh-relaxed); padding-left:var(--space-md); position:relative; }
+.sheet .narr li::before { content:'—'; position:absolute; left:0; color:var(--color-text-subtle); }
+.chips { display:flex; flex-wrap:wrap; gap:var(--space-xs); }
+.chip { font-family:var(--font-mono); font-size:var(--font-size-2xs); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:var(--space-2xs) var(--space-sm); color:var(--color-text-secondary); }
+.impact { display:flex; gap:var(--space-lg); }
+.impact div b { display:block; font-family:var(--font-mono); font-size:var(--font-size-xs); font-weight:500; color:var(--color-text); }
+.impact div span { font-family:var(--font-mono); font-size:var(--font-size-3xs); text-transform:uppercase; letter-spacing:var(--ls-wider); color:var(--color-text-subtle); }
+.sheet-links { display:flex; gap:var(--space-md); font-family:var(--font-mono); font-size:var(--font-size-2xs); }
+.sheet-links a { color:var(--color-accent); text-decoration:none; }
+
+/* B: detail page */
+.split { display:grid; grid-template-columns: 5fr 7fr; gap: var(--space-lg); align-items:start; }
+.pane-label { font-family:var(--font-mono); font-size:var(--font-size-3xs); letter-spacing:var(--ls-wider); text-transform:uppercase; color:var(--color-text-subtle); margin-bottom:var(--space-sm); }
+.detail { background:var(--color-bg); border:1px solid var(--border-color); border-radius:var(--radius-md); padding: var(--space-xl) var(--space-lg); }
+.crumb { font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); margin-bottom:var(--space-lg); }
+.crumb .d { color:var(--color-accent); }
+.detail h2 { font-size: var(--font-size-2xl); font-weight:600; letter-spacing:-0.025em; line-height:1.05; margin-bottom:var(--space-xs); }
+.detail .oneliner { font-size:var(--font-size-sm); color:var(--color-text-secondary); line-height:var(--lh-relaxed); margin-bottom:var(--space-lg); max-width:60ch; }
+.mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-md); }
+.mini { display:flex; flex-direction:column; gap:var(--space-xs); }
+.mini .proj-frame { aspect-ratio:16/10; }
+.mini .proj-meta .t { font-size:var(--font-size-xs); }
+
+/* C: index rows */
+.idx { border:1px solid var(--border-color); border-radius:var(--radius-md); overflow:hidden; background:var(--color-surface); }
+.idx-head, .idx-row { display:grid; grid-template-columns: minmax(0,4fr) minmax(0,3fr) 1fr 2fr; gap:var(--space-md); padding:var(--space-sm) var(--space-md); align-items:center; }
+.idx-head { font-family:var(--font-mono); font-size:var(--font-size-3xs); letter-spacing:var(--ls-wider); text-transform:uppercase; color:var(--color-text-subtle); background:var(--color-bg-alt); border-bottom:1px solid var(--border-color); }
+.idx-row { border-bottom:1px solid var(--border-color); }
+.idx-row:last-child { border-bottom:none; }
+.idx-row .t { font-size:var(--font-size-sm); font-weight:500; }
+.idx-row .s { font-size:var(--font-size-xs); color:var(--color-text-muted); line-height:1.4; }
+.idx-row .stack { font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-secondary); }
+.idx-row .y { font-family:var(--font-mono); font-size:var(--font-size-2xs); color:var(--color-text-subtle); }
+.idx-thumb { aspect-ratio:16/6; border-radius:var(--radius-sm); border:1px solid var(--border-color); position:relative; overflow:hidden; }
+.idx-thumb .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:var(--font-size-3xs); color:var(--color-text-subtle); }
+
+.rec { margin-top: var(--space-2xl); border-top:1px solid var(--border-color); padding-top: var(--space-lg); }
+.rec .slabel { font-family:var(--font-mono); font-size:var(--font-size-3xs); letter-spacing:var(--ls-wider); text-transform:uppercase; color:var(--color-accent); margin-bottom:var(--space-xs); }
+.rec p { font-size:var(--font-size-sm); color:var(--color-text-secondary); line-height:var(--lh-relaxed); max-width:70ch; }
+
+/* preview gradients — stand-ins for the live iframes you already have */
+.g1 { background:linear-gradient(135deg,#e8edf5,#f5f1e8); } .g2 { background:linear-gradient(135deg,#f0e9e2,#e9eef2); }
+.g3 { background:linear-gradient(135deg,#e6efe8,#f2ece6); } .g4 { background:linear-gradient(135deg,#efe8f0,#e8f0ee); }
+</style>
+</head>
+<body>
+
+<p class="q-title">Q — Where does the spec-sheet text live?</p>
+<p class="q-sub">All three are rendered with your exact tokens: <code>--space-xl</code> grid gap, <code>--radius-md</code> frames, Inter body, JetBrains&nbsp;Mono labels, ◆ section header, 16/10 live-preview frames. Click one. The live iframes stay in every option — this decides only where <em>summary · narrative · stack · impact</em> render.</p>
+
+<div class="cards">
+
+  <!-- OPTION A -->
+  <div class="card" data-choice="a-expandable" onclick="toggleSelect(this)">
+    <div class="card-label"><span class="opt">A</span><h3>Expandable cards — everything on /works</h3><span class="meta">0 new routes</span></div>
+    <div class="mock">
+      <div class="sec-head"><span class="diamond">◆</span><h1>Works</h1><span class="count">live embeds · 11 projects</span></div>
+      <div class="works-grid">
+        <div class="proj">
+          <div class="proj-frame g1"><span class="ph">live iframe — ipod-music.vercel.app</span></div>
+          <div class="proj-meta"><span class="t">iPod emulator</span><span class="c">tool · 2026</span></div>
+          <p class="proj-sum">Rebuilt the iPod Classic interaction model — click-wheel, menus, playback — as a browser-native instrument.</p>
+          <div class="sheet">
+            <div>
+              <div class="slabel">Narrative</div>
+              <ul class="narr">
+                <li>Reconstructed the rotary click-wheel input model with pointer and touch parity.</li>
+                <li>Treated nostalgia as a usability problem: detents, latency, and menu rhythm tuned against original hardware.</li>
+                <li>Shipped playable — real audio graph and state machine, not a video fake.</li>
+              </ul>
+            </div>
+            <div><div class="slabel">Stack</div><div class="chips"><span class="chip">JavaScript</span><span class="chip">WebGL</span><span class="chip">Web Audio</span></div></div>
+            <div class="sheet-links"><a>live ↗</a><a>github ↗</a></div>
+          </div>
+        </div>
+        <div class="proj">
+          <div class="proj-frame g2"><span class="ph">preview — curate-your-own-network</span></div>
+          <div class="proj-meta"><span class="t">mymind.com clone</span><span class="c">personal software · 2026</span></div>
+          <p class="proj-sum">A personal curation network for saving references without folders. <span style="font-family:var(--font-mono);font-size:var(--font-size-2xs);color:var(--color-accent)">expand ▾</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="card-note">Click a card → spec sheet unfolds in place. One page, no navigation. Trade-off: no URL for a single project — a cover letter can't point at one project directly.</div>
+    <div class="tokens">grid: 2col · gap --space-xl (2rem) · sheet gap --space-md · narrative: text-xs/secondary/1.7 · chips: mono 2xs, --radius-sm, border-color</div>
+  </div>
+
+  <!-- OPTION B -->
+  <div class="card" data-choice="b-slug-pages" onclick="toggleSelect(this)">
+    <div class="card-label"><span class="opt">B</span><h3>Skim grid + /works/[slug] spec sheets</h3><span class="meta">deep-linkable</span></div>
+    <div class="mock">
+      <div class="split">
+        <div>
+          <div class="pane-label">/works — stays visual</div>
+          <div class="sec-head"><span class="diamond">◆</span><h1>Works</h1><span class="count">11 projects</span></div>
+          <div class="mini-grid">
+            <div class="mini"><div class="proj-frame g1"><span class="ph">live</span></div><div class="proj-meta"><span class="t">iPod emulator</span></div></div>
+            <div class="mini"><div class="proj-frame g2"><span class="ph">live</span></div><div class="proj-meta"><span class="t">mymind clone</span></div></div>
+            <div class="mini"><div class="proj-frame g3"><span class="ph">live</span></div><div class="proj-meta"><span class="t">infinite checklist</span></div></div>
+            <div class="mini"><div class="proj-frame g4"><span class="ph">live</span></div><div class="proj-meta"><span class="t">typewriter</span></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="pane-label">/works/ipod-emulator — the spec sheet</div>
+          <div class="detail">
+            <div class="crumb"><span class="d">◆</span> WORKS / IPOD-EMULATOR</div>
+            <h2>iPod emulator</h2>
+            <p class="oneliner">Rebuilt the iPod Classic interaction model — click-wheel, menus, playback — as a browser-native instrument.</p>
+            <div class="proj-frame g1" style="margin-bottom:var(--space-lg)"><span class="ph">live iframe — interactive</span></div>
+            <div class="sheet" style="border-top:none;padding:0;margin:0">
+              <div>
+                <div class="slabel">Narrative</div>
+                <ul class="narr">
+                  <li>Reconstructed the rotary click-wheel input model with pointer and touch parity.</li>
+                  <li>Treated nostalgia as a usability problem: detents, latency, and menu rhythm tuned against original hardware.</li>
+                  <li>Shipped playable — real audio graph and state machine, not a video fake.</li>
+                </ul>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">
+                <div><div class="slabel">Stack</div><div class="chips"><span class="chip">JavaScript</span><span class="chip">WebGL</span><span class="chip">Web Audio</span></div></div>
+                <div><div class="slabel">Impact</div><div class="impact"><div><b>60fps</b><span>wheel input</span></div><div><b>0 dep</b><span>runtime</span></div></div></div>
+              </div>
+              <div class="sheet-links"><a>live ↗</a><a>github ↗</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-note">/works keeps its visual skim; every project gets a URL — <span style="font-family:var(--font-mono);font-size:var(--font-size-2xs)">stussysenik.com/works/ipod-emulator</span> pastes into a résumé, cover letter, or company page. This is what the old Astro repo did.</div>
+    <div class="tokens">detail: h2 text-2xl/600/-0.025em · crumb mono 2xs subtle · preview 16/10 --radius-md · sections gap --space-md · impact: mono value + 3xs uppercase label</div>
+  </div>
+
+  <!-- OPTION C -->
+  <div class="card" data-choice="c-index-table" onclick="toggleSelect(this)">
+    <div class="card-label"><span class="opt">C</span><h3>Dense index + the same spec sheets</h3><span class="meta">scales to 50+ projects</span></div>
+    <div class="mock">
+      <div class="sec-head"><span class="diamond">◆</span><h1>Works</h1><span class="count">index · 11 projects</span></div>
+      <div class="idx">
+        <div class="idx-head"><span>Project</span><span>Stack</span><span>Year</span><span>Preview</span></div>
+        <div class="idx-row"><div><div class="t">iPod emulator</div><div class="s">Click-wheel rebuilt as browser instrument.</div></div><span class="stack">JS · WebGL · Audio</span><span class="y">2026</span><div class="idx-thumb g1"><span class="ph">live</span></div></div>
+        <div class="idx-row"><div><div class="t">mymind.com clone</div><div class="s">Folder-free personal curation network.</div></div><span class="stack">Svelte · TS</span><span class="y">2026</span><div class="idx-thumb g2"><span class="ph">live</span></div></div>
+        <div class="idx-row"><div><div class="t">infinite checklist</div><div class="s">Recursive todo depth, no floor.</div></div><span class="stack">JS</span><span class="y">2025</span><div class="idx-thumb g3"><span class="ph">live</span></div></div>
+      </div>
+    </div>
+    <div class="card-note">Linear-style database view. Fastest recruiter skim at high project counts; rows link to the same /works/[slug] sheets as B. Trade-off: your live previews shrink to thumbnails on the index.</div>
+    <div class="tokens">row grid: 4fr/3fr/1fr/2fr · row pad --space-sm/--space-md · title text-sm/500 · one-liner text-xs muted · header mono 3xs uppercase wider</div>
+  </div>
+
+</div>
+
+<div class="rec">
+  <div class="slabel">Recommendation</div>
+  <p><strong>B.</strong> Your live previews stay the hero of /works; every project gains a deep-linkable spec sheet for résumés, cover letters, and the company pages. B and C share the same [slug] foundation — picking B keeps C available later if the directory truly explodes.</p>
+</div>
+
+</body>
+</html>

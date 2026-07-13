@@ -22,7 +22,7 @@ export const layoutConfig = {
         /**
          * WIP banner message
          */
-        wipBannerMessage: 'WIP — WEBSITE IS UNDER MAINTENANCE',
+        wipBannerMessage: 'WIP — WEBSITE IS UNDER CREATIVE DEVELOPMENT',
 
         /**
          * Show the /gifts link in the main nav.

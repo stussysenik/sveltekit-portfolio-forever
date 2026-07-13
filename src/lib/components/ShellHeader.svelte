@@ -88,7 +88,7 @@
 	}
 </script>
 
-<header class="shell-header">
+<header class="shell-header" style="top: var(--wip-banner-height, 0px);">
 	<div class="shell-header-inner">
 		<a href="/" class="shell-brand" class:active={currentPath === '/'}>
 			{siteConfig.name}

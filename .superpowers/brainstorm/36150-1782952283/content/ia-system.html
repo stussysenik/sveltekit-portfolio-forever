@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>works — information architecture</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 1rem; --sp-4: 1.5rem;
+  --sp-5: 2rem; --sp-6: 3rem; --sp-7: 4rem;
+  --fs-3xs: 0.625rem; --fs-2xs: 0.6875rem; --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem; --fs-base: 1.0625rem; --fs-lg: 1.25rem; --fs-2xl: 2rem;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sans: 'Inter', -apple-system, sans-serif;
+  --bg: oklch(0.985 0.002 80);
+  --bg-alt: oklch(0.970 0.002 80);
+  --surface: #fff;
+  --ink: oklch(0.145 0.005 285);
+  --ink-2: oklch(0.365 0.005 285);
+  --ink-3: oklch(0.485 0.005 285);
+  --ink-4: oklch(0.670 0.005 285);
+  --accent: oklch(0.546 0.245 264);
+  --line: oklch(0.910 0.002 80);
+  --r: 8px; --r-sm: 4px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-family:var(--sans); font-size:16px; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; letter-spacing:-0.011em; }
+body { max-width:1020px; margin:0 auto; padding:var(--sp-6) var(--sp-5) var(--sp-7); }
+
+.q { font-size:var(--fs-lg); font-weight:600; letter-spacing:-0.025em; }
+.q-sub { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; max-width:62ch; margin:var(--sp-2) 0 var(--sp-6); }
+
+/* zone label — the only ornament allowed */
+.z { font-family:var(--mono); font-size:var(--fs-3xs); letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-4); }
+.z b { color:var(--ink); font-weight:500; }
+
+/* ── system map ── */
+.map { display:flex; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-7); }
+.map .node { flex:1; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); padding:var(--sp-3) var(--sp-4); }
+.map .node .route { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink); font-weight:500; }
+.map .node .fn { font-size:var(--fs-2xs); color:var(--ink-3); margin-top:2px; line-height:1.5; }
+.map .arr { font-family:var(--mono); color:var(--ink-4); font-size:var(--fs-xs); }
+
+.stage { margin-bottom:var(--sp-7); }
+.stage-head { display:flex; align-items:baseline; gap:var(--sp-3); margin-bottom:var(--sp-4); }
+.stage-head .n { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--accent); }
+.stage-head h2 { font-size:var(--fs-sm); font-weight:600; letter-spacing:-0.02em; }
+.stage-head .note { margin-left:auto; font-family:var(--mono); font-size:var(--fs-3xs); color:var(--ink-4); }
+
+/* ── options ── */
+.options { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+.option { border:1px solid var(--line); border-radius:var(--r); background:var(--surface); cursor:pointer; overflow:hidden; transition:border-color 120ms, box-shadow 120ms; }
+.option:hover { box-shadow:0 4px 16px hsl(220,15%,15%,0.06); }
+.option.selected { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.option .opt-tag { display:flex; align-items:baseline; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); border-bottom:1px solid var(--line); background:var(--bg-alt); }
+.option .opt-tag .l { font-family:var(--mono); font-size:var(--fs-3xs); letter-spacing:0.1em; color:var(--accent); font-weight:500; }
+.option .opt-tag .t { font-size:var(--fs-2xs); font-weight:500; color:var(--ink-2); }
+.option .body { padding:var(--sp-4) var(--sp-4); background:var(--bg); }
+.option .why { padding:var(--sp-2) var(--sp-3) var(--sp-3); font-size:var(--fs-2xs); color:var(--ink-3); line-height:1.6; background:var(--surface); border-top:1px solid var(--line); }
+
+/* menu row — anatomy A: one line, one axis */
+.mrowA { display:flex; align-items:baseline; gap:var(--sp-3); padding:var(--sp-3) 0; border-bottom:1px solid var(--line); }
+.mrowA:last-child { border-bottom:0; }
+.mrowA .name { font-size:var(--fs-sm); font-weight:500; white-space:nowrap; }
+.mrowA .desc { font-size:var(--fs-xs); color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+.mrowA .meta { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); white-space:nowrap; }
+
+/* menu row — anatomy B: two lines */
+.mrowB { padding:var(--sp-3) 0; border-bottom:1px solid var(--line); }
+.mrowB:last-child { border-bottom:0; }
+.mrowB .top { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-3); }
+.mrowB .name { font-size:var(--fs-sm); font-weight:500; }
+.mrowB .meta { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); }
+.mrowB .desc { font-size:var(--fs-xs); color:var(--ink-3); line-height:1.6; margin-top:var(--sp-1); max-width:52ch; }
+
+/* ── item sheet ── */
+.sheetwrap { display:grid; grid-template-columns:120px 1fr; gap:var(--sp-4); }
+.gutter { display:flex; flex-direction:column; }
+.gutter .z { position:relative; }
+.sheet { border:1px solid var(--line); border-radius:var(--r); background:var(--surface); padding:var(--sp-5); max-width:640px; }
+.zone { padding:var(--sp-4) 0; border-bottom:1px solid var(--line); }
+.zone:first-child { padding-top:0; }
+.zone:last-child { border-bottom:0; padding-bottom:0; }
+.zone .zl { font-family:var(--mono); font-size:var(--fs-3xs); letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-4); margin-bottom:var(--sp-2); }
+.ttl { font-size:var(--fs-2xl); font-weight:600; letter-spacing:-0.03em; line-height:1.05; }
+.one { font-size:var(--fs-sm); color:var(--ink-2); line-height:1.55; margin-top:var(--sp-2); max-width:48ch; }
+.meta-line { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); margin-top:var(--sp-2); }
+.proof { aspect-ratio:16/9; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg-alt); display:flex; align-items:center; justify-content:center; }
+.proof span { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); }
+.lorem p { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; max-width:56ch; }
+.lorem p + p { margin-top:var(--sp-2); }
+.chips { display:flex; flex-wrap:wrap; gap:var(--sp-1); }
+.chip { font-family:var(--mono); font-size:var(--fs-2xs); border:1px solid var(--line); border-radius:var(--r-sm); padding:2px var(--sp-2); color:var(--ink-2); }
+.pair { display:flex; gap:var(--sp-5); }
+.pair .v { font-family:var(--mono); font-size:var(--fs-sm); font-weight:500; }
+.pair .k { font-family:var(--mono); font-size:var(--fs-3xs); text-transform:uppercase; letter-spacing:0.12em; color:var(--ink-4); display:block; margin-top:2px; }
+.links a { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--accent); text-decoration:none; margin-right:var(--sp-4); }
+
+/* ── lens ── */
+.lens { border:1px solid var(--line); border-radius:var(--r); background:var(--surface); padding:var(--sp-5); max-width:640px; }
+.lens .greet { font-size:var(--fs-base); font-weight:500; letter-spacing:-0.02em; }
+.lens .statement { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; max-width:56ch; margin-top:var(--sp-2); }
+.lens .cut { margin-top:var(--sp-4); padding-top:var(--sp-4); border-top:1px solid var(--line); }
+
+.footnote { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; max-width:65ch; border-top:1px solid var(--line); padding-top:var(--sp-4); }
+.footnote .z { color:var(--accent); display:block; margin-bottom:var(--sp-2); }
+</style>
+</head>
+<body>
+
+<p class="q">Q — The information architecture, form only</p>
+<p class="q-sub">Lorem ipsum everywhere; only structure is real. Three surfaces, one dataset. The menu is the skim — the eye moves down one axis. Attention on an individual work is a deliberate act: you order, then you get the plate. Pick A or B for the menu row anatomy; the rest is for yes/no in the terminal.</p>
+
+<!-- system map -->
+<div class="map">
+  <div class="node">
+    <div class="route">/works</div>
+    <div class="fn">the menu — every work, one axis, seconds to skim</div>
+  </div>
+  <span class="arr">→</span>
+  <div class="node">
+    <div class="route">/works/[slug]</div>
+    <div class="fn">the plate — one work, full attention, deep-linkable</div>
+  </div>
+  <span class="arr">←</span>
+  <div class="node">
+    <div class="route">/works/[company]</div>
+    <div class="fn">the tasting menu — a curated cut of the same data</div>
+  </div>
+</div>
+
+<!-- 01 the menu -->
+<div class="stage">
+  <div class="stage-head"><span class="n">01</span><h2>The menu — row anatomy</h2><span class="note">select A or B</span></div>
+  <div class="options">
+    <div class="option" data-choice="row-one-line" onclick="toggleSelect(this)">
+      <div class="opt-tag"><span class="l">A</span><span class="t">One line per work — pure single axis</span></div>
+      <div class="body">
+        <div class="mrowA"><span class="name">Lorem ipsum</span><span class="desc">dolor sit amet consectetur adipiscing</span><span class="meta">ts · webgl&nbsp;&nbsp;2026</span></div>
+        <div class="mrowA"><span class="name">Dolor sit</span><span class="desc">amet consectetur adipiscing elit sed do eiusmod</span><span class="meta">swift&nbsp;&nbsp;2026</span></div>
+        <div class="mrowA"><span class="name">Consectetur</span><span class="desc">adipiscing elit sed do</span><span class="meta">js&nbsp;&nbsp;2025</span></div>
+        <div class="mrowA"><span class="name">Adipiscing elit</span><span class="desc">sed do eiusmod tempor incididunt ut labore</span><span class="meta">svelte&nbsp;&nbsp;2025</span></div>
+      </div>
+      <div class="why">Name · descriptor · meta share one baseline. Densest possible skim — 30 works fit one screen. Descriptor truncates; nothing wraps.</div>
+    </div>
+    <div class="option" data-choice="row-two-line" onclick="toggleSelect(this)">
+      <div class="opt-tag"><span class="l">B</span><span class="t">Two lines per work — name, then breath</span></div>
+      <div class="body">
+        <div class="mrowB"><div class="top"><span class="name">Lorem ipsum</span><span class="meta">ts · webgl&nbsp;&nbsp;2026</span></div><p class="desc">Dolor sit amet consectetur adipiscing elit, sed do eiusmod tempor.</p></div>
+        <div class="mrowB"><div class="top"><span class="name">Dolor sit</span><span class="meta">swift&nbsp;&nbsp;2026</span></div><p class="desc">Amet consectetur adipiscing elit sed.</p></div>
+        <div class="mrowB"><div class="top"><span class="name">Consectetur</span><span class="meta">js&nbsp;&nbsp;2025</span></div><p class="desc">Adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore.</p></div>
+      </div>
+      <div class="why">The full sentence survives — no truncation. Half the density of A; eye still travels one axis, with a small horizontal saccade per item.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 the plate -->
+<div class="stage">
+  <div class="stage-head"><span class="n">02</span><h2>The plate — one work, zoned</h2><span class="note">fixed zone order, top to bottom</span></div>
+  <div class="sheetwrap">
+    <div class="gutter">
+      <span class="z" style="margin-bottom:5.2rem"><b>identity</b><br>who it is</span>
+      <span class="z" style="margin-bottom:7.4rem"><b>evidence</b><br>the live thing</span>
+      <span class="z" style="margin-bottom:4.6rem"><b>narrative</b><br>3–5 sentences</span>
+      <span class="z" style="margin-bottom:2.6rem"><b>fact</b><br>stack · impact</span>
+      <span class="z"><b>exit</b><br>links out</span>
+    </div>
+    <div class="sheet">
+      <div class="zone" style="border-bottom:none;padding-bottom:var(--sp-2)">
+        <p class="ttl">Lorem ipsum</p>
+        <p class="one">Dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>
+        <p class="meta-line">2026 · lorem · ipsum-dolor.com</p>
+      </div>
+      <div class="zone" style="border-bottom:none">
+        <div class="proof"><span>live embed / capture — 16:9</span></div>
+      </div>
+      <div class="zone lorem">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur, excepteur sint occaecat cupidatat non proident.</p>
+      </div>
+      <div class="zone">
+        <div style="display:flex;gap:var(--sp-6);align-items:flex-start;flex-wrap:wrap">
+          <div class="chips"><span class="chip">lorem</span><span class="chip">ipsum</span><span class="chip">dolor</span></div>
+          <div class="pair"><div><span class="v">128k</span><span class="k">lorem</span></div><div><span class="v">60fps</span><span class="k">ipsum</span></div></div>
+        </div>
+      </div>
+      <div class="zone links"><a>live ↗</a><a>source ↗</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 the tasting menu -->
+<div class="stage">
+  <div class="stage-head"><span class="n">03</span><h2>The tasting menu — company lens</h2><span class="note">same rows, curated + one statement</span></div>
+  <div class="lens">
+    <p class="greet">Lorem — ipsum dolor.</p>
+    <p class="statement">Consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud. Three sentences maximum.</p>
+    <div class="cut">
+      <div class="mrowA"><span class="name">Dolor sit</span><span class="desc">amet consectetur adipiscing elit</span><span class="meta">swift&nbsp;&nbsp;2026</span></div>
+      <div class="mrowA"><span class="name">Lorem ipsum</span><span class="desc">dolor sit amet consectetur</span><span class="meta">ts · webgl&nbsp;&nbsp;2026</span></div>
+      <div class="mrowA"><span class="name">Adipiscing elit</span><span class="desc">sed do eiusmod tempor</span><span class="meta">svelte&nbsp;&nbsp;2025</span></div>
+    </div>
+  </div>
+</div>
+
+<p class="footnote">
+  <span class="z">the whole system</span>
+  One dataset. The menu renders all of it, the lens renders a slice of it, the plate renders one of it. No component exists twice — the lens reuses the menu row; the plate is the only place narrative text appears. Visual previews live on the plate (full attention) and optionally as a quiet thumbnail in the menu — never competing with the reading axis.
+</p>
+
+</body>
+</html>

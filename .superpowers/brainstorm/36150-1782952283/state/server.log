@@ -1,0 +1,6 @@
+{"type":"server-started","port":65193,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:65193/?key=785c5420d2f657397b347d79111218b34a652a31d28d4047abb4d7e26fbad4d9","screen_dir":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/content","state_dir":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/state","idle_timeout_ms":14400000}
+{"type":"screen-added","file":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/content/display-atom.html"}
+{"type":"screen-added","file":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/content/display-atom-v2.html"}
+{"type":"screen-added","file":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/content/ia-system.html"}
+{"type":"screen-added","file":"/Users/s3nik/Desktop/sveltekit-portfolio-forever/.superpowers/brainstorm/36150-1782952283/content/works-wysiwyg.html"}
+{"type":"server-stopped","reason":"idle timeout"}

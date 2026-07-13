@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/works — WYSIWYG</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --sp-2xs:0.125rem; --sp-xs:0.25rem; --sp-sm:0.5rem; --sp-md:1rem; --sp-lg:1.5rem;
+  --sp-xl:2rem; --sp-2xl:3rem; --sp-3xl:4rem;
+  --fs-3xs:0.625rem; --fs-2xs:0.6875rem; --fs-xs:0.8125rem; --fs-sm:0.9375rem;
+  --fs-base:1.0625rem; --fs-lg:1.25rem; --fs-2xl:2rem;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --sans:'Inter',-apple-system,sans-serif;
+  --bg:oklch(0.985 0.002 80); --bg-alt:oklch(0.970 0.002 80); --surface:#fff;
+  --ink:oklch(0.145 0.005 285); --ink-2:oklch(0.365 0.005 285);
+  --ink-3:oklch(0.485 0.005 285); --ink-4:oklch(0.670 0.005 285);
+  --accent:oklch(0.546 0.245 264); --line:oklch(0.910 0.002 80);
+  --r:8px; --r-sm:4px; --shadow-sm:0 1px 3px hsl(220,15%,15%,0.03);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-family:var(--sans); font-size:16px; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; letter-spacing:-0.011em; }
+body { max-width:1120px; margin:0 auto; padding:var(--sp-2xl) var(--sp-xl) var(--sp-3xl); }
+
+.q { font-size:var(--fs-lg); font-weight:600; letter-spacing:-0.025em; }
+.q-sub { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; max-width:64ch; margin:var(--sp-sm) 0 var(--sp-2xl); }
+
+.chrono { font-family:var(--mono); font-size:var(--fs-3xs); letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-4); margin:var(--sp-2xl) 0 var(--sp-md); }
+.chrono b { color:var(--accent); font-weight:500; }
+
+.cards { display:flex; flex-direction:column; gap:var(--sp-xl); }
+.card { border:1px solid var(--line); border-radius:var(--r); background:var(--surface); cursor:pointer; overflow:hidden; transition:border-color 120ms, box-shadow 120ms; }
+.card:hover { box-shadow:0 4px 16px hsl(220,15%,15%,0.06); }
+.card.selected { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.card-tag { display:flex; align-items:baseline; gap:var(--sp-sm); padding:var(--sp-sm) var(--sp-md); border-bottom:1px solid var(--line); background:var(--bg-alt); }
+.card-tag .l { font-family:var(--mono); font-size:var(--fs-3xs); letter-spacing:0.1em; color:var(--accent); font-weight:500; }
+.card-tag .t { font-size:var(--fs-2xs); font-weight:500; color:var(--ink-2); }
+.card-tag .m { margin-left:auto; font-family:var(--mono); font-size:var(--fs-3xs); color:var(--ink-4); }
+
+/* ═══════ the page itself ═══════ */
+.page { background:var(--bg); padding:var(--sp-xl) var(--sp-lg); }
+.sec-head { display:flex; align-items:baseline; gap:var(--sp-sm); margin-bottom:var(--sp-xl); padding-bottom:var(--sp-sm); border-bottom:1px solid var(--line); }
+.sec-head .d { color:var(--accent); font-size:var(--fs-sm); }
+.sec-head h1 { font-size:var(--fs-xs); font-weight:600; letter-spacing:0.15em; text-transform:uppercase; }
+.sec-head .count { margin-left:auto; font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); }
+
+.works-layout { display:grid; grid-template-columns:7fr 5fr; gap:var(--sp-xl); align-items:start; }
+
+/* rows — anatomy A (one line) */
+.rowA { display:flex; align-items:baseline; gap:var(--sp-md); padding:var(--sp-md) var(--sp-xs); border-bottom:1px solid var(--line); }
+.rowA .name { font-size:var(--fs-sm); font-weight:500; white-space:nowrap; }
+.rowA .desc { font-size:var(--fs-xs); color:var(--ink-3); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rowA .meta { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); white-space:nowrap; }
+.rowA.active { background:var(--surface); margin:0 calc(-1*var(--sp-sm)); padding-left:calc(var(--sp-xs) + var(--sp-sm)); padding-right:calc(var(--sp-xs) + var(--sp-sm)); border-radius:var(--r-sm); border-bottom-color:transparent; box-shadow:var(--shadow-sm); }
+.rowA.active .name { color:var(--accent); }
+
+/* rows — anatomy B (two lines) */
+.rowB { padding:var(--sp-md) var(--sp-xs); border-bottom:1px solid var(--line); }
+.rowB .top { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-md); }
+.rowB .name { font-size:var(--fs-sm); font-weight:500; }
+.rowB .meta { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); white-space:nowrap; }
+.rowB .desc { font-size:var(--fs-xs); color:var(--ink-3); line-height:1.6; margin-top:var(--sp-2xs); max-width:52ch; }
+.rowB.active { background:var(--surface); margin:0 calc(-1*var(--sp-sm)); padding-left:calc(var(--sp-xs) + var(--sp-sm)); padding-right:calc(var(--sp-xs) + var(--sp-sm)); border-radius:var(--r-sm); border-bottom-color:transparent; box-shadow:var(--shadow-sm); }
+.rowB.active .name { color:var(--accent); }
+
+/* preview rail */
+.rail { position:sticky; top:var(--sp-md); }
+.rail .frame { aspect-ratio:16/10; border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(135deg,#e8edf5,#f5f1e8); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; }
+.rail .frame span { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); }
+.rail .cap { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-sm); padding:var(--sp-sm) var(--sp-xs) 0; }
+.rail .cap .t { font-size:var(--fs-xs); font-weight:500; }
+.rail .cap .visit { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--accent); }
+
+.why { padding:var(--sp-sm) var(--sp-md) var(--sp-md); font-size:var(--fs-2xs); color:var(--ink-3); line-height:1.6; border-top:1px solid var(--line); }
+
+/* ═══════ the plate ═══════ */
+.plate-wrap { border:1px solid var(--line); border-radius:var(--r); background:var(--bg); padding:var(--sp-xl) var(--sp-lg); }
+.plate { max-width:680px; margin:0 auto; }
+.crumb { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); margin-bottom:var(--sp-xl); }
+.crumb .d { color:var(--accent); }
+.plate h2 { font-size:var(--fs-2xl); font-weight:600; letter-spacing:-0.03em; line-height:1.05; }
+.plate .one { font-size:var(--fs-sm); color:var(--ink-2); line-height:1.55; margin-top:var(--sp-sm); max-width:52ch; }
+.plate .meta-line { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); margin-top:var(--sp-sm); }
+.plate .proof { aspect-ratio:16/10; border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(135deg,#e8edf5,#f5f1e8); margin:var(--sp-lg) 0; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-sm); }
+.plate .proof span { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--ink-4); }
+.plate .narr { list-style:none; max-width:58ch; }
+.plate .narr li { font-size:var(--fs-xs); color:var(--ink-2); line-height:1.7; padding:var(--sp-xs) 0; }
+.plate .factrow { display:flex; gap:var(--sp-2xl); align-items:flex-start; flex-wrap:wrap; margin-top:var(--sp-lg); padding-top:var(--sp-lg); border-top:1px solid var(--line); }
+.chips { display:flex; flex-wrap:wrap; gap:var(--sp-xs); }
+.chip { font-family:var(--mono); font-size:var(--fs-2xs); border:1px solid var(--line); border-radius:var(--r-sm); padding:2px var(--sp-sm); color:var(--ink-2); background:var(--surface); }
+.links { margin-top:var(--sp-lg); }
+.links a { font-family:var(--mono); font-size:var(--fs-2xs); color:var(--accent); text-decoration:none; margin-right:var(--sp-lg); }
+</style>
+</head>
+<body>
+
+<p class="q">Q — /works, exactly as it ships</p>
+<p class="q-sub">This is the WYSIWYG contract: approve a version and it gets statically coded 1:1 — same tokens, same spacing, same type. Real titles, real one-liners. Chronology: the page → click a row → the plate. Versions differ in exactly one variable: row anatomy.</p>
+
+<div class="chrono"><b>01</b> — stussysenik.com/works · select version</div>
+
+<div class="cards">
+
+  <!-- VERSION A -->
+  <div class="card" data-choice="works-one-line" onclick="toggleSelect(this)">
+    <div class="card-tag"><span class="l">VERSION A</span><span class="t">one-line rows · menu left, live preview right</span><span class="m">11 rows ≈ one viewport</span></div>
+    <div class="page">
+      <div class="sec-head"><span class="d">◆</span><h1>Works</h1><span class="count">11 projects · live</span></div>
+      <div class="works-layout">
+        <div>
+          <div class="rowA active"><span class="name">iPod emulator</span><span class="desc">click-wheel rebuilt as a browser instrument</span><span class="meta">js · webgl&nbsp;&nbsp;26</span></div>
+          <div class="rowA"><span class="name">mymind.com clone</span><span class="desc">personal curation without folders</span><span class="meta">svelte · ts&nbsp;&nbsp;26</span></div>
+          <div class="rowA"><span class="name">spinning wheel filter</span><span class="desc">the face as a game board</span><span class="meta">ar · webgl&nbsp;&nbsp;26</span></div>
+          <div class="rowA"><span class="name">uyr-problem</span><span class="desc">reframe the problem before solving it</span><span class="meta">js&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">infinite checklist</span><span class="desc">recursive depth, no floor</span><span class="meta">js&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">typewriter</span><span class="desc">writing with no way back</span><span class="meta">react&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">creative block</span><span class="desc">a prompt against the blank page</span><span class="meta">js&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">AR b-boy filter</span><span class="desc">breaking, tracked in camera space</span><span class="meta">ar · webgl&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">PH-213 physics</span><span class="desc">coursework as interactive simulation</span><span class="meta">js&nbsp;&nbsp;25</span></div>
+          <div class="rowA"><span class="name">DVD corner</span><span class="desc">the corner-hit, ritualized</span><span class="meta">css · js&nbsp;&nbsp;24</span></div>
+          <div class="rowA" style="border-bottom:0"><span class="name">WAVELENGTH RADIO</span><span class="desc">an ambient radio surface</span><span class="meta">audio&nbsp;&nbsp;24</span></div>
+        </div>
+        <div class="rail">
+          <div class="frame"><span>live iframe — follows hovered row</span></div>
+          <div class="cap"><span class="t">iPod emulator</span><span class="visit">open plate →</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="why">Interaction: hover/focus a row → the rail swaps its live preview (arrow keys work too). Click → the plate. Eye cost: one vertical axis + one fixed glance point. All 11 works visible without scrolling.</div>
+  </div>
+
+  <!-- VERSION B -->
+  <div class="card" data-choice="works-two-line" onclick="toggleSelect(this)">
+    <div class="card-tag"><span class="l">VERSION B</span><span class="t">two-line rows · same layout, sentences breathe</span><span class="m">11 rows ≈ 1.5 viewports</span></div>
+    <div class="page">
+      <div class="sec-head"><span class="d">◆</span><h1>Works</h1><span class="count">11 projects · live</span></div>
+      <div class="works-layout">
+        <div>
+          <div class="rowB active"><div class="top"><span class="name">iPod emulator</span><span class="meta">js · webgl&nbsp;&nbsp;26</span></div><p class="desc">The click-wheel rebuilt as a browser instrument — detents, latency, menu rhythm.</p></div>
+          <div class="rowB"><div class="top"><span class="name">mymind.com clone</span><span class="meta">svelte · ts&nbsp;&nbsp;26</span></div><p class="desc">Personal curation without folders; capture fast, resurface softly.</p></div>
+          <div class="rowB"><div class="top"><span class="name">spinning wheel filter</span><span class="meta">ar · webgl&nbsp;&nbsp;26</span></div><p class="desc">The face as a game board — chance, reaction, camera-native play.</p></div>
+          <div class="rowB"><div class="top"><span class="name">uyr-problem</span><span class="meta">js&nbsp;&nbsp;25</span></div><p class="desc">A small surface for reframing the problem before committing to a solution.</p></div>
+          <div class="rowB" style="border-bottom:0"><div class="top"><span class="name">infinite checklist</span><span class="meta">js&nbsp;&nbsp;25</span></div><p class="desc">A recursive checklist for work that keeps branching. <span style="font-family:var(--mono);font-size:var(--fs-3xs);color:var(--ink-4)">+ 6 more rows…</span></p></div>
+        </div>
+        <div class="rail">
+          <div class="frame"><span>live iframe — follows hovered row</span></div>
+          <div class="cap"><span class="t">iPod emulator</span><span class="visit">open plate →</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="why">Same layout and interaction as A; each work gets a full sentence instead of a truncated fragment. Costs ~50% more scroll at 11 works — and grows linearly with the directory.</div>
+  </div>
+
+</div>
+
+<div class="chrono"><b>02</b> — click a row → stussysenik.com/works/ipod-emulator · yes/no in terminal</div>
+
+<div class="plate-wrap">
+  <div class="plate">
+    <div class="crumb"><span class="d">◆</span> WORKS / IPOD-EMULATOR</div>
+    <h2>iPod emulator</h2>
+    <p class="one">The iPod Classic interaction model — click-wheel, menus, playback — rebuilt as a browser-native instrument.</p>
+    <p class="meta-line">2026 · tool · ipod-music.vercel.app</p>
+    <div class="proof"><span>live iframe — interactive, full width</span></div>
+    <ul class="narr">
+      <li>Reconstructed the rotary click-wheel input model with pointer and touch parity.</li>
+      <li>Treated nostalgia as a usability problem: detents, latency, and menu rhythm tuned against the original hardware.</li>
+      <li>Shipped playable — a real audio graph and state machine, not a video capture.</li>
+    </ul>
+    <div class="factrow">
+      <div class="chips"><span class="chip">javascript</span><span class="chip">webgl</span><span class="chip">web audio</span></div>
+    </div>
+    <div class="links"><a>live ↗</a><a>source ↗</a><a>← works</a></div>
+  </div>
+</div>
+
+</body>
+</html>

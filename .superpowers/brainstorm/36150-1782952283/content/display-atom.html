@@ -1,0 +1,77 @@
+<h2>How should a project render in the directory?</h2>
+<p class="subtitle">The live visual previews stay in all three — the question is where the spec-sheet text (summary · 3–5 sentence narrative · stack · impact) lives. Click the one that feels right.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a-expandable" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="border:1px solid #ddd;border-radius:6px;overflow:hidden">
+          <div style="height:44px;background:linear-gradient(135deg,#dbe7ff,#eef2f7);display:flex;align-items:center;justify-content:center;font-size:9px;color:#68758a">live preview</div>
+          <div style="padding:6px 8px;font-size:9px"><b>iPod emulator</b><br><span style="color:#888">Rebuilt the iPod click-wheel for the browser.</span></div>
+        </div>
+        <div style="border:2px solid #4a6cf7;border-radius:6px;overflow:hidden;background:#fff">
+          <div style="height:28px;background:linear-gradient(135deg,#ffe9d6,#f7efe8);display:flex;align-items:center;justify-content:center;font-size:9px;color:#8a7568">live preview</div>
+          <div style="padding:6px 8px;font-size:8.5px;line-height:1.5">
+            <b>mymind clone ▾ expanded</b><br>
+            <span style="color:#555">— Built zero-friction capture for refs.<br>— Designed soft, folder-free organization.<br>— Shipped as daily-driver personal tool.</span><br>
+            <span style="display:inline-block;margin-top:3px;padding:1px 5px;border:1px solid #ccc;border-radius:8px;font-size:7.5px">Svelte</span>
+            <span style="display:inline-block;padding:1px 5px;border:1px solid #ccc;border-radius:8px;font-size:7.5px">TypeScript</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Expandable cards, one page</h3>
+      <p>Everything stays on /works. Cards show preview + one-liner; clicking unfolds the full spec sheet in place. No new routes, fastest to build — but no deep link to a single project.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b-slug-pages" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa">
+      <div style="display:flex;gap:10px;align-items:stretch">
+        <div style="flex:1;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:8.5px">
+          <b style="font-size:9px">/works — skim grid</b>
+          <div style="margin-top:5px;display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <div style="border:1px solid #e2e2e2;border-radius:4px;padding:3px"><div style="height:18px;background:#dbe7ff;border-radius:3px"></div><div style="font-size:7.5px;margin-top:2px">title · one-liner</div></div>
+            <div style="border:1px solid #e2e2e2;border-radius:4px;padding:3px"><div style="height:18px;background:#ffe9d6;border-radius:3px"></div><div style="font-size:7.5px;margin-top:2px">title · one-liner</div></div>
+            <div style="border:1px solid #e2e2e2;border-radius:4px;padding:3px"><div style="height:18px;background:#e0f5e4;border-radius:3px"></div><div style="font-size:7.5px;margin-top:2px">title · one-liner</div></div>
+            <div style="border:1px solid #e2e2e2;border-radius:4px;padding:3px"><div style="height:18px;background:#f3e3f7;border-radius:3px"></div><div style="font-size:7.5px;margin-top:2px">title · one-liner</div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;font-size:12px;color:#999">→</div>
+        <div style="flex:1;border:2px solid #4a6cf7;border-radius:6px;padding:6px;font-size:8.5px;background:#fff">
+          <b style="font-size:9px">/works/ipod-emulator</b>
+          <div style="height:26px;background:#dbe7ff;border-radius:3px;margin:4px 0"></div>
+          <div style="color:#555;font-size:8px;line-height:1.5">— Rebuilt click-wheel input model.<br>— Treated nostalgia as usability.<br>— Shipped playable in browser.</div>
+          <div style="margin-top:3px"><span style="padding:1px 5px;border:1px solid #ccc;border-radius:8px;font-size:7.5px">WebGL</span> <span style="padding:1px 5px;border:1px solid #ccc;border-radius:8px;font-size:7.5px">JS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Skim grid + detail pages</h3>
+      <p>/works stays a visual skim surface; each project gets /works/[slug] — a full spec sheet you can deep-link from a résumé, cover letter, or company page. The old Astro repo worked this way.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c-index-table" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa">
+      <div style="border:1px solid #ddd;border-radius:6px;overflow:hidden;font-size:8.5px">
+        <div style="display:flex;gap:6px;padding:4px 6px;background:#f0f2f5;font-size:7.5px;color:#777"><span style="width:34%">PROJECT</span><span style="width:26%">STACK</span><span style="width:12%">YEAR</span><span style="width:28%">PREVIEW</span></div>
+        <div style="display:flex;gap:6px;padding:4px 6px;border-top:1px solid #eee;align-items:center"><span style="width:34%"><b>iPod emulator</b><br><span style="color:#888;font-size:7.5px">click-wheel rebuilt for web</span></span><span style="width:26%;color:#555">WebGL · JS</span><span style="width:12%">2026</span><span style="width:28%"><span style="display:block;height:16px;background:#dbe7ff;border-radius:3px"></span></span></div>
+        <div style="display:flex;gap:6px;padding:4px 6px;border-top:1px solid #eee;align-items:center;background:#f7f9ff"><span style="width:34%"><b>mymind clone</b><br><span style="color:#888;font-size:7.5px">zero-friction capture</span></span><span style="width:26%;color:#555">Svelte · TS</span><span style="width:12%">2026</span><span style="width:28%"><span style="display:block;height:16px;background:#ffe9d6;border-radius:3px"></span></span></div>
+        <div style="display:flex;gap:6px;padding:4px 6px;border-top:1px solid #eee;align-items:center"><span style="width:34%"><b>infinite checklist</b><br><span style="color:#888;font-size:7.5px">recursive todo depth</span></span><span style="width:26%;color:#555">JS</span><span style="width:12%">2025</span><span style="width:28%"><span style="display:block;height:16px;background:#e0f5e4;border-radius:3px"></span></span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Dense index + detail pages</h3>
+      <p>Linear-style database view: one row per project (title · one-liner · stack · year · thumbnail), built for an "insane directory" of dozens of projects. Rows link to the same /works/[slug] spec sheets as B. Recruiter skims fastest here, but big visual previews lose prominence on the index.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:16px">
+  <p class="label">My recommendation</p>
+  <p><b>B now, C's density later if the directory truly explodes.</b> B keeps the visual previews you like front-and-center on /works, adds deep-linkable spec sheets (the thing cover letters and company pages need), and both B and C share the same /works/[slug] foundation — so choosing B doesn't close off C.</p>
+</div>

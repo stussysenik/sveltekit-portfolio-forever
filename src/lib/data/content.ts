@@ -284,7 +284,8 @@ export const profile: Profile = {
     { lang: "ja", text: "クリエイティブ・テクノロジスト" },
   ],
   shortBio:
-    "Building at the intersection of design + science + engineering + liberal arts + music + popular culture + cinematography + computation.",
+    // "Building at the intersection of design + science + engineering + liberal arts + music + popular culture + cinematography + computation.",
+    "",
   longBio: `I'm a formally trained Software Engineer turned Artist & self-taught Designer with over 8 years of experience crafting delight through impactful interfaces, experiences & artifacts.
 
 My practice focuses on the application of computational techniques as a tool to augment the design & art direction process. I'm a creator at heart & I'm deeply passionate about:
