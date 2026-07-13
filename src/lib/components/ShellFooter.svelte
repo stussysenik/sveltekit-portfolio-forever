@@ -62,6 +62,7 @@
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		box-shadow: var(--shadow-sm);
+		flex-wrap: wrap;
 	}
 
 	.cluster {
@@ -69,6 +70,7 @@
 		align-items: center;
 		gap: var(--space-sm);
 		min-width: 0;
+		flex-wrap: wrap;
 	}
 	.cluster.left { overflow: hidden; }
 
@@ -149,23 +151,35 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background: var(--color-success);
-		animation: ping 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+		background: #4ADE80; /* bright 'checkmark' green */
+		animation: pulse-spring 3s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
 	}
 	.status-label { color: var(--color-text-muted); }
 
-	@keyframes ping {
-		0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 70%, transparent); }
-		70%, 100% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-success) 0%, transparent); }
+	@keyframes pulse-spring {
+		0%, 100% {
+			transform: scale(1);
+			box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4);
+		}
+		15% {
+			transform: scale(1.5);
+			box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.2);
+		}
+		30% {
+			transform: scale(1);
+			box-shadow: 0 0 0 8px rgba(74, 222, 128, 0);
+		}
 	}
 
-	/* Mobile: shed the attribution, keep route + controls so nothing overlaps */
+	/* Mobile: allow wrap instead of hiding text to fix visual regression */
 	@media (max-width: 640px) {
-		.attribution { font-size: 0; }
-		.attribution .heart { font-size: var(--font-size-2xs); }
-		.cmd-chip .cmd-label,
-		.status-label,
-		.byline { display: none; }
+		.shell-footer {
+			justify-content: center;
+		}
+		.cluster {
+			justify-content: center;
+		}
+		.byline { display: none; } /* keep footer slightly less dense */
 	}
 
 	@media (prefers-reduced-motion: reduce) {
