@@ -169,7 +169,7 @@
         if (active >= visibleProjects.length || loaded[active]) return;
         // Launch tiles have no async embed to wait on — settle them at once so
         // the chain flows straight through instead of burning the grace period.
-        const delay = visibleProjects[active].launch ? 0 : 5000;
+        const delay = visibleProjects[active].embed === 'launch' ? 0 : 5000;
         const t = setTimeout(() => settle(active), delay);
         return () => clearTimeout(t);
     });
@@ -211,7 +211,7 @@
                     class="embed-frame relative aspect-[16/10] rounded-md overflow-hidden border border-color bg-surface shadow-sm transition-shadow hover:shadow-md"
                     style={workColors[project.title] ? `border-color: ${workColors[project.title]}; box-shadow: 0 0 12px ${workColors[project.title]}55;` : ''}
                 >
-                    {#if project.launch}
+                    {#if project.embed === 'launch'}
                         <!-- Launch panel: can't be framed or screenshotted, so
                              go straight to a clean "Visit →" card. -->
                         <a
