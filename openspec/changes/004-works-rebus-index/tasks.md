@@ -11,4 +11,4 @@
 - [x] `npm run check` (0 errors) + `npm run build` (prerender clean)
 - [x] Browser-verify hover preview sizing (desktop) + pure table (mobile width)
 - [ ] Owner authors `oneLiner`/`impact` strings in `works.ts` (slots waiting)
-- [ ] Deploy to production
+- [x] Deploy to production (dpl_2CNjFpR7sVwwdAsYnKYzm5Cz5Ab5, READY)
