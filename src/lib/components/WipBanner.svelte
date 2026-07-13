@@ -15,7 +15,12 @@
 		updateTime();
 		const interval = setInterval(updateTime, 1000);
 		
-		document.documentElement.style.setProperty('--wip-banner-height', '26px');
+		const isVisible = layoutConfig.showWipBanner && layoutConfig.wipBannerPosition !== 'hidden';
+		if (isVisible) {
+			document.documentElement.style.setProperty('--wip-banner-height', '26px');
+		} else {
+			document.documentElement.style.setProperty('--wip-banner-height', '0px');
+		}
 		
 		return () => {
 			clearInterval(interval);
