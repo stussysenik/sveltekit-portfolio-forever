@@ -4,13 +4,15 @@ export type Font = 'inter' | 'jetbrains' | 'crimson';
 
 const FONTS: Font[] = ['inter', 'jetbrains', 'crimson'];
 
+const DEFAULT_FONT: Font = 'jetbrains';
+
 function getStoredFont(): Font {
-	if (typeof document === 'undefined') return 'inter';
+	if (typeof document === 'undefined') return DEFAULT_FONT;
 	const saved = localStorage.getItem('preferred-font') as Font | null;
 	if (saved && FONTS.includes(saved)) {
 		return saved;
 	}
-	return 'inter';
+	return DEFAULT_FONT;
 }
 
 function applyFont(font: Font) {

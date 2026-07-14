@@ -52,9 +52,17 @@ export class XFontSwitcher extends LitElement {
 		}
 	`;
 
-	isOpen = false;
-	current = 'inter';
+	// Declared, not initialized as class fields: native class fields overwrite the
+	// accessors Lit generates from `static properties` and block every update.
+	declare isOpen: boolean;
+	declare current: Font;
 	private actor: any;
+
+	constructor() {
+		super();
+		this.isOpen = false;
+		this.current = 'jetbrains';
+	}
 
 	connectedCallback() {
 		super.connectedCallback();
