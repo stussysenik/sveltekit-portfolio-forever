@@ -31,12 +31,12 @@
     <!-- Rails: `no.` sits on the container's left rail, `materials`
          right-aligns to the right rail — the same edges the nav establishes. -->
     <div
-        class={`grid grid-cols-[2rem_1fr_auto] md:grid-cols-[2.5rem_2fr_1fr_1.5fr] gap-md items-baseline pb-xs border-b border-color ${col} text-text-subtle`}
+        class={`grid grid-cols-[2rem_1fr] md:grid-cols-[2.5rem_2fr_1fr_1.5fr] gap-md items-baseline pb-xs border-b border-color ${col} text-text-muted`}
     >
         <span>no.</span>
         <span>title</span>
         <span class="max-md:hidden">category</span>
-        <span class="text-right">materials</span>
+        <span class="text-right max-md:hidden">materials</span>
     </div>
     {#each visibleWorks as w, i (w.slug)}
         <a
@@ -45,19 +45,30 @@
             rel="noopener noreferrer"
             onmouseenter={() => (hovered = w)}
             onmousemove={move}
-            class="group grid grid-cols-[2rem_1fr_auto] md:grid-cols-[2.5rem_2fr_1fr_1.5fr] gap-md items-baseline py-sm border-b border-color no-underline transition-colors hover:bg-bg-alt"
+            class="group grid grid-cols-[2rem_1fr] md:grid-cols-[2.5rem_2fr_1fr_1.5fr] gap-md items-baseline py-sm border-b border-color no-underline transition-colors hover:bg-bg-alt"
         >
-            <span class={`${col} text-text-subtle tabular-nums`}
+            <span class={`${col} text-text-muted tabular-nums`}
                 >{String(i + 1).padStart(2, "0")}</span
             >
-            <span
-                class="font-mono text-sm text-text group-hover:underline underline-offset-4"
-                >{w.title}</span
-            >
+            <!-- Mobile has no room for a materials column beside the title: it
+                 squeezed titles into two-line wraps and truncated the stack.
+                 Below md the materials ride under the title instead.
+                 The two display variants must be mutually exclusive media
+                 queries — pairing a base `block` with `md:hidden` loses, as the
+                 unprefixed display utility outranks the responsive one here. -->
+            <span class="min-w-0">
+                <span
+                    class="font-mono text-sm font-500 text-text group-hover:underline underline-offset-4"
+                    >{w.title}</span
+                >
+                <span class={`${col} max-md:block md:hidden mt-2xs text-text-muted truncate`}
+                    >{w.materials?.slice(0, 3).join(" · ") ?? "—"}</span
+                >
+            </span>
             <span class={`${col} text-text-muted max-md:hidden`}
                 >{w.category ?? "—"}</span
             >
-            <span class={`${col} text-text-subtle text-right truncate`}
+            <span class={`${col} text-text-muted text-right truncate max-md:hidden`}
                 >{w.materials?.slice(0, 3).join(" · ") ?? "—"}</span
             >
         </a>
