@@ -98,7 +98,11 @@
 	<section id="process" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
 		<div class="process-stage flex flex-col items-center justify-center gap-lg">
-			<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>1.REMIX 2.RE-THINK 3.RE:IMAGINE</p>
+			<ol class="flex flex-col items-center gap-xs text-sm font-mono text-text-muted list-none p-0 m-0">
+			<li><span class="font-semibold text-text">1.</span> REMIX</li>
+			<li><span class="font-semibold text-text">2.</span> RE-THINK</li>
+			<li><span class="font-semibold text-text">3.</span> RE:IMAGINE</li>
+		</ol>
 			<ProcessCycle />
 		</div>
 	</section>
@@ -361,16 +365,20 @@
 	}
 
 	.works-row {
-		display: flex; align-items: center; gap: var(--space-md);
+		display: grid;
+		grid-template-columns: 8ch 1fr auto;
+		gap: var(--space-md);
+		align-items: center;
 		padding: var(--space-sm) 0;
 	}
 	.works-date {
-		min-width: 5ch; flex-shrink: 0; font-variant-numeric: tabular-nums;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
 		line-height: 1;
 	}
-	.works-title { flex: 1; line-height: calc(var(--line-height-snug) * 1.1); }
+	.works-title { line-height: calc(var(--line-height-snug) * 1.1); }
 	.works-links {
-		display: flex; gap: var(--space-sm); flex-shrink: 0; align-items: center;
+		display: flex; gap: var(--space-sm); align-items: center;
 	}
 	.works-link {
 		text-decoration: none; line-height: 1;
@@ -378,7 +386,7 @@
 	.works-link:hover { text-decoration: underline; }
 
 	li[data-highlight]:not([data-highlight="0"]) {
-		padding: var(--space-sm);
+		padding: var(--space-sm) 0;
 		border-radius: var(--radius-sm);
 	}
 	li[data-highlight="3"] { background: var(--color-electric-green); color: #000; }

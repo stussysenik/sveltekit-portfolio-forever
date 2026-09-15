@@ -338,7 +338,7 @@ export const works: Entry[] = [
   {
     year: 2025,
     month: 12,
-    title: "typewriter that doesn't delete, or can't go back",
+    title: "typewriter that can't delete",
     links: [
       {
         label: "try here",
@@ -364,14 +364,28 @@ export const works: Entry[] = [
     featured: "pink",
     category: "AR/XR",
   },
+  // FYOA: archived — link isn't working right now
+  // {
+  //   year: 2026,
+  //   month: 1,
+  //   title: "FYOA: Find your own answer",
+  //   links: [
+  //     {
+  //       label: "link",
+  //       url: "https://perplexica.stussysenik.com",
+  //     },
+  //   ],
+  //   featured: "cloud",
+  //   category: "music",
+  // },
   {
     year: 2026,
     month: 1,
-    title: "FYOA: Find your own answer",
+    title: "SP-1200 web sampler",
     links: [
       {
         label: "link",
-        url: "https://perplexica.stussysenik.com",
+        url: "https://stussysenik-sp1200.vercel.app",
       },
     ],
     featured: "cloud",
@@ -380,7 +394,7 @@ export const works: Entry[] = [
   {
     year: 2026,
     month: 1,
-    title: "spinning wheel AR face filter lottery",
+    title: "spinning wheel AR lottery",
     links: [
       {
         label: "try here",
@@ -407,7 +421,7 @@ export const works: Entry[] = [
   {
     year: 2025,
     month: 2,
-    title: "DVD corner video animation",
+    title: "DVD corner animation",
     links: [
       {
         label: "link",
@@ -453,7 +467,7 @@ export const works: Entry[] = [
   {
     year: 2024,
     month: 11,
-    title: "PH-213 - Electricity, Current and Magnetism concepts viz",
+    title: "PH-213 physics viz",
     links: [{ label: "https", url: "https://ph213.vercel.app" }],
     featured: "electric-green",
     category: "science",
@@ -461,7 +475,7 @@ export const works: Entry[] = [
   {
     year: 2025,
     month: 12,
-    title: "ARE YOU HAVING A CREATIVE BLOCK?",
+    title: "creative block flashcard",
     links: [
       {
         label: "link",
@@ -712,8 +726,9 @@ export function getToolsByCategory(category: Tool["category"]): Tool[] {
 }
 
 export function formatDate(entry: Entry): string {
-  const month = entry.month?.toString().padStart(2, "0") || "";
-  return month ? `${entry.year}.${month}` : `${entry.year}`;
+  if (!entry.month) return `${entry.year}`;
+  const month = new Date(2000, entry.month - 1).toLocaleString("en", { month: "short" });
+  return `${month} ${entry.year}`;
 }
 
 export function getHighlight(entry: Entry): string | null {

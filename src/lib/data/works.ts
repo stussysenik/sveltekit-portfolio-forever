@@ -64,26 +64,36 @@ export interface Work {
 }
 
 export const works: Work[] = [
+	// FYOA: archived — link isn't working right now
+	// {
+	// 	slug: 'fyoa',
+	// 	title: 'FYOA: Find your own answer',
+	// 	category: 'personal software',
+	// 	url: 'https://guest.perplexica.stussysenik.com',
+	// 	embed: 'iframe',
+	// 	statement:
+	// 		'A self-hosted answer engine: ask a question, get a sourced, synthesized answer instead of ten blue links. "Find your own answer" reframes search as a dialogue you own end to end — from the index to the model — rather than something rented from an ad-driven engine.',
+	// 	research:
+	// 		'Built on Perplexica / SearXNG. Explores privacy-respecting, self-hosted retrieval-augmented search: keeping the retrieval layer and the model under your own roof so the answer — and the data behind it — stays yours.',
+	// 	materials: ['RAG', 'SearXNG', 'Perplexica', 'Self-hosted LLM'],
+	// 	media: [],
+	// },
 	{
-		slug: 'fyoa',
-		title: 'FYOA: Find your own answer',
-		category: 'personal software',
-		// guest.* is an unauthenticated, sidebar-hidden preview that sends CSP
-		// frame-ancestors allowing this portfolio to embed it live (no login wall,
-		// no X-Frame-Options block) — so both the tile and the detail pane show the
-		// real answer engine, and public visitors land somewhere they can use.
-		url: 'https://guest.perplexica.stussysenik.com',
+		slug: 'sp1200',
+		title: 'SP-1200 web sampler',
+		category: 'music',
+		url: 'https://stussysenik-sp1200.vercel.app',
 		embed: 'iframe',
 		statement:
-			'A self-hosted answer engine: ask a question, get a sourced, synthesized answer instead of ten blue links. "Find your own answer" reframes search as a dialogue you own end to end — from the index to the model — rather than something rented from an ad-driven engine.',
+			'Faithful web recreation of the E-mu SP-1200 — 12-bit, 26.04kHz, 8-voice sampler/sequencer. A legendary drum machine from 1987, recreated in the browser with all its gritty, lo-fi character intact.',
 		research:
-			'Built on Perplexica / SearXNG. Explores privacy-respecting, self-hosted retrieval-augmented search: keeping the retrieval layer and the model under your own roof so the answer — and the data behind it — stays yours.',
-		materials: ['RAG', 'SearXNG', 'Perplexica', 'Self-hosted LLM'],
+			'Exploring the constraints that defined a classic: how 12-bit sampling at 26.04kHz became not a limitation but a sound — the warm, crunchy character that producers still chase decades later.',
+		materials: ['Web Audio API', 'SvelteKit', 'TypeScript', 'Vercel'],
 		media: [],
 	},
 	{
 		slug: 'byoa',
-		title: 'BYOA: Build your own algorithm',
+		title: 'build your own algorithm',
 		category: 'personal software',
 		// /guest drops visitors into a read-only, media-rich demo and sends CSP
 		// frame-ancestors allowing this portfolio to embed it live.
@@ -99,7 +109,7 @@ export const works: Work[] = [
 	},
 	{
 		slug: 'ph213',
-		title: 'PH-213 physics course visualizations',
+		title: 'PH-213 physics viz',
 		// Root = the Waves tab: animated superposition curves (the most dynamic of
 		// the three sims — it moves in the tile).
 		url: 'https://ph213.vercel.app',
@@ -161,7 +171,7 @@ export const works: Work[] = [
 	},
 	{
 		slug: 'ar-dance-game-filter',
-		title: 'AR dance game filter',
+		title: 'AR dance filter',
 		url: 'https://bboy-filter.vercel.app',
 		category: 'AR/XR',
 		embed: 'iframe',
@@ -175,7 +185,7 @@ export const works: Work[] = [
 	},
 	{
 		slug: 'spinning-wheel-filter',
-		title: 'Spinning wheel AR filter',
+		title: 'spinning wheel filter',
 		url: 'https://spinning-wheel-filter.vercel.app',
 		category: 'AR/XR',
 		embed: 'iframe',
