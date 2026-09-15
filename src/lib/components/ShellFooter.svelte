@@ -37,7 +37,7 @@
 		<!-- <span class="divider" aria-hidden="true">·</span> -->
 		<x-theme-switcher></x-theme-switcher>
 		<x-font-switcher></x-font-switcher>
-		<span class="byline">@2026 STÜSSY SENIK</span>
+		<span class="byline">STÜSSY SENIK @2026</span>
 	</div>
 </footer>
 
@@ -87,6 +87,8 @@
 	.byline {
 		color: var(--color-text-secondary);
 		white-space: nowrap;
+		margin-left: var(--space-sm);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.route {
