@@ -44,6 +44,7 @@ export class XFontSwitcher extends LitElement {
 		.switcher-item.active { color: var(--color-text, #000); font-weight: 600; }
 		.face-inter { font-family: 'Inter', sans-serif; }
 		.face-mono { font-family: var(--font-mono, monospace); }
+		.face-areal { font-family: 'Areal', sans-serif; }
 		.face-crimson { font-family: 'Crimson Pro', Georgia, serif; }
 		.switcher-tag {
 			font-family: var(--font-mono, monospace); font-size: var(--font-size-3xs, 0.5rem);
@@ -104,6 +105,13 @@ export class XFontSwitcher extends LitElement {
 				${this.isOpen ? html`
 					<div class="overlay" role="presentation" @click=${this.closeMenu}></div>
 					<div class="switcher-drop">
+						<button
+							@click=${() => this.setFont('areal')}
+							class="switcher-item face-areal ${this.current === 'areal' ? 'active' : ''}"
+						>
+							<span>Areal</span>
+							<span class="switcher-tag">Sans</span>
+						</button>
 						<button
 							@click=${() => this.setFont('inter')}
 							class="switcher-item face-inter ${this.current === 'inter' ? 'active' : ''}"

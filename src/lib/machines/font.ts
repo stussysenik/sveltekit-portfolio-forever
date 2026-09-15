@@ -1,10 +1,10 @@
 import { setup, assign } from 'xstate';
 
-export type Font = 'inter' | 'jetbrains' | 'crimson';
+export type Font = 'areal' | 'inter' | 'jetbrains' | 'crimson';
 
-const FONTS: Font[] = ['inter', 'jetbrains', 'crimson'];
+const FONTS: Font[] = ['areal', 'inter', 'jetbrains', 'crimson'];
 
-const DEFAULT_FONT: Font = 'jetbrains';
+const DEFAULT_FONT: Font = 'areal';
 
 function getStoredFont(): Font {
 	if (typeof document === 'undefined') return DEFAULT_FONT;

@@ -98,11 +98,7 @@
 	<section id="process" class="feed-section mb-section-gap scroll-mt-xl">
 		{@render sectionHead('/process', 'PROCESS')}
 		<div class="process-stage flex flex-col items-center justify-center gap-lg">
-			<ol class="flex flex-col items-center gap-xs text-sm font-mono text-text-muted list-none p-0 m-0">
-			<li><span class="font-semibold text-text">1.</span> REMIX</li>
-			<li><span class="font-semibold text-text">2.</span> RE-THINK</li>
-			<li><span class="font-semibold text-text">3.</span> RE:IMAGINE</li>
-		</ol>
+			<p class={text({ size: 'sm', family: 'mono', color: 'muted' })}>1. REMIX 2. RE-THINK 3. RE:IMAGINE</p>
 			<ProcessCycle />
 		</div>
 	</section>
